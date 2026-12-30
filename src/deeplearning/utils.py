@@ -17,7 +17,6 @@ from sklearn.metrics import (
     precision_score,
     recall_score,
 )
-from sklearn.utils.class_weight import compute_class_weight
 from torch.utils.data import DataLoader, TensorDataset
 
 from src.deeplearning.config import FAULT_CLASSES
@@ -31,16 +30,6 @@ def set_seed(seed: int) -> None:
     torch.manual_seed(seed)
     if torch.cuda.is_available():
         torch.cuda.manual_seed_all(seed)
-
-
-def build_class_weights(y_train: np.ndarray, device: torch.device) -> torch.Tensor:
-    """Calcule les poids de classe équilibrés sur le jeu d'entraînement uniquement."""
-    weights = compute_class_weight(
-        class_weight="balanced",
-        classes=np.arange(len(FAULT_CLASSES)),
-        y=y_train,
-    )
-    return torch.tensor(weights, dtype=torch.float32, device=device)
 
 
 def compute_classification_metrics(
@@ -103,71 +92,6 @@ def train_autoencoder_model(
             running += loss.item() * len(bx)
         losses.append(running / len(x_train_np))
     return losses
-
-
-def train_classifier_model(
-    model: nn.Module,
-    x_train_np: np.ndarray,
-    y_train_np: np.ndarray,
-    x_eval_np: np.ndarray,
-    y_eval_np: np.ndarray,
-    criterion: nn.Module,
-    epochs: int,
-    batch_size: int,
-    lr: float,
-    weight_decay: float,
-    device: torch.device,
-) -> tuple[list[float], list[float], np.ndarray, dict]:
-    """Entraîne un classifieur PyTorch et conserve le meilleur état selon le F1 macro."""
-    x_train_t = torch.tensor(x_train_np, dtype=torch.float32)
-    y_train_t = torch.tensor(y_train_np, dtype=torch.long)
-    x_eval_t = torch.tensor(x_eval_np, dtype=torch.float32, device=device)
-    y_eval_t = torch.tensor(y_eval_np, dtype=torch.long, device=device)
-
-    loader = DataLoader(
-        TensorDataset(x_train_t, y_train_t),
-        batch_size=batch_size,
-        shuffle=True,
-    )
-    trainable_params = [p for p in model.parameters() if p.requires_grad]
-    optimizer = torch.optim.AdamW(trainable_params, lr=lr, weight_decay=weight_decay)
-    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=epochs)
-
-    train_losses: list[float] = []
-    eval_losses: list[float] = []
-    best_f1 = -1.0
-    best_preds: np.ndarray | None = None
-    best_state: dict | None = None
-
-    for _ in range(epochs):
-        model.train()
-        running = 0.0
-        for bx, by in loader:
-            bx, by = bx.to(device), by.to(device)
-            optimizer.zero_grad()
-            logits = model(bx)
-            loss = criterion(logits, by)
-            loss.backward()
-            optimizer.step()
-            running += loss.item() * len(bx)
-        scheduler.step()
-        train_losses.append(running / len(x_train_np))
-
-        model.eval()
-        with torch.no_grad():
-            eval_logits = model(x_eval_t)
-            eval_loss = float(criterion(eval_logits, y_eval_t).item())
-            preds = eval_logits.argmax(dim=1).cpu().numpy()
-            cur_f1 = float(f1_score(y_eval_np, preds, average="macro", zero_division=0))
-        eval_losses.append(eval_loss)
-
-        if cur_f1 > best_f1:
-            best_f1 = cur_f1
-            best_preds = preds
-            best_state = {k: v.cpu().clone() for k, v in model.state_dict().items()}
-
-    assert best_preds is not None and best_state is not None
-    return train_losses, eval_losses, best_preds, best_state
 
 
 def log_mlflow_run_safe(

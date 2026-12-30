@@ -1,8 +1,11 @@
 """Entraînement et comparaison de DefectMLP (CrossEntropy vs Focal Loss) vs XGBoost.
 
+Le nombre d'époques et le meilleur des deux MLP sont choisis sur une validation interne
+tirée de `X_train` (voir `training.py`). `X_test` ne sert qu'à noter les modèles terminés.
+
 Génère dans `reports/deeplearning/` :
 - `mlp_results.json` (métriques test, comparaison avec XGB_Reg_27_SqrtBalanced)
-- `mlp_learning_curves.png`
+- `mlp_learning_curves.png` (train et validation interne)
 - `mlp_vs_xgboost.png`
 - `mlp_focal_confusion_matrix.png`
 
@@ -10,23 +13,10 @@ Sauvegarde le meilleur checkpoint PyTorch dans `models/deeplearning/mlp_best.pt`
 """
 
 import json
-import random
 
 import matplotlib.pyplot as plt
 import numpy as np
-import torch
-import torch.nn as nn
-from sklearn.metrics import (
-    accuracy_score,
-    balanced_accuracy_score,
-    classification_report,
-    confusion_matrix,
-    f1_score,
-    precision_score,
-    recall_score,
-)
-from sklearn.utils.class_weight import compute_class_weight
-from torch.utils.data import DataLoader, TensorDataset
+from sklearn.metrics import confusion_matrix
 
 from src.deeplearning.config import (
     DL_MODELS_DIR,
@@ -35,101 +25,9 @@ from src.deeplearning.config import (
     MLP_CONFIG,
     XGBOOST_BASELINE,
 )
-from src.deeplearning.data import (
-    build_dl_preprocessor,
-    encode_labels,
-    load_train_test_dataframes,
-)
-from src.deeplearning.models import DefectMLP, FocalLoss
-
-
-def set_seed(seed: int) -> None:
-    random.seed(seed)
-    np.random.seed(seed)
-    torch.manual_seed(seed)
-    if torch.cuda.is_available():
-        torch.cuda.manual_seed_all(seed)
-
-
-def _train_single_mlp(
-    X_train_t: torch.Tensor,
-    y_train_t: torch.Tensor,
-    X_test_t: torch.Tensor,
-    y_test_np: np.ndarray,
-    criterion: nn.Module,
-    run_name: str,
-    device: torch.device,
-) -> tuple[dict, list[float], list[float], np.ndarray, dict]:
-    set_seed(MLP_CONFIG["seed"])
-    loader = DataLoader(
-        TensorDataset(X_train_t, y_train_t),
-        batch_size=MLP_CONFIG["batch_size"],
-        shuffle=True,
-    )
-    model = DefectMLP(
-        in_features=X_train_t.shape[1],
-        num_classes=len(FAULT_CLASSES),
-        hidden_dims=MLP_CONFIG["hidden_dims"],
-        dropout=MLP_CONFIG["dropout"],
-    ).to(device)
-
-    optimizer = torch.optim.AdamW(
-        model.parameters(),
-        lr=MLP_CONFIG["lr"],
-        weight_decay=MLP_CONFIG["weight_decay"],
-    )
-    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
-        optimizer, T_max=MLP_CONFIG["epochs"]
-    )
-
-    train_losses: list[float] = []
-    val_losses: list[float] = []
-    best_f1 = -1.0
-    best_state = None
-    best_preds = None
-
-    y_test_t = torch.tensor(y_test_np, dtype=torch.long, device=device)
-
-    for _ in range(MLP_CONFIG["epochs"]):
-        model.train()
-        running = 0.0
-        for bx, by in loader:
-            bx, by = bx.to(device), by.to(device)
-            optimizer.zero_grad()
-            logits = model(bx)
-            loss = criterion(logits, by)
-            loss.backward()
-            optimizer.step()
-            running += loss.item() * len(bx)
-        scheduler.step()
-        train_losses.append(running / len(X_train_t))
-
-        model.eval()
-        with torch.no_grad():
-            val_logits = model(X_test_t.to(device))
-            val_loss = float(criterion(val_logits, y_test_t).item())
-            preds = val_logits.argmax(dim=1).cpu().numpy()
-            cur_f1 = float(f1_score(y_test_np, preds, average="macro", zero_division=0))
-        val_losses.append(val_loss)
-
-        if cur_f1 > best_f1:
-            best_f1 = cur_f1
-            best_preds = preds
-            best_state = {k: v.cpu().clone() for k, v in model.state_dict().items()}
-
-    assert best_preds is not None and best_state is not None
-    metrics = {
-        "model_name": run_name,
-        "accuracy": round(float(accuracy_score(y_test_np, best_preds)), 4),
-        "precision_macro": round(float(precision_score(y_test_np, best_preds, average="macro", zero_division=0)), 4),
-        "recall_macro": round(float(recall_score(y_test_np, best_preds, average="macro", zero_division=0)), 4),
-        "f1_macro": round(float(f1_score(y_test_np, best_preds, average="macro", zero_division=0)), 4),
-        "balanced_accuracy": round(float(balanced_accuracy_score(y_test_np, best_preds)), 4),
-        "per_class_report": classification_report(
-            y_test_np, best_preds, target_names=FAULT_CLASSES, output_dict=True, zero_division=0
-        ),
-    }
-    return metrics, train_losses, val_losses, best_preds, best_state
+from src.deeplearning.data import encode_labels, load_train_test_dataframes
+from src.deeplearning.training import CANDIDATES, fit_classifier, get_device, save_checkpoint
+from src.deeplearning.utils import compute_classification_metrics
 
 
 def _save_plots(
@@ -150,7 +48,7 @@ def _save_plots(
         ["MLP — CrossEntropyLoss", "MLP — Focal Loss (pondérée)"],
     ):
         ax.plot(tr, label="Train loss", linewidth=2)
-        ax.plot(va, label="Test/Val loss", linewidth=2, linestyle="--")
+        ax.plot(va, label="Validation interne", linewidth=2, linestyle="--")
         ax.set_title(title)
         ax.set_xlabel("Époque")
         ax.set_ylabel("Loss")
@@ -208,57 +106,38 @@ def _save_plots(
 
 
 def run_mlp_experiment() -> dict:
-    DL_MODELS_DIR.mkdir(parents=True, exist_ok=True)
-    DL_REPORTS_DIR.mkdir(parents=True, exist_ok=True)
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    X_train, y_train_s, X_test, y_test_s = load_train_test_dataframes()
+    y_train, y_test = encode_labels(y_train_s), encode_labels(y_test_s)
 
-    X_train_df, y_train_s, X_test_df, y_test_s = load_train_test_dataframes()
-    prep = build_dl_preprocessor()
-    X_train_np = prep.fit_transform(X_train_df).astype(np.float32)
-    X_test_np = prep.transform(X_test_df).astype(np.float32)
-    y_train_np = encode_labels(y_train_s)
-    y_test_np = encode_labels(y_test_s)
+    fits, metrics, preds = {}, {}, {}
+    for name in ("mlp_ce", "mlp_focal_sqrt"):
+        fits[name] = fit_classifier(name, X_train, y_train, seed=MLP_CONFIG["seed"])
+        preds[name] = fits[name].predict(X_test)
+        metrics[name] = compute_classification_metrics(y_test, preds[name], CANDIDATES[name]["label"])
+        metrics[name]["best_epoch"] = fits[name].best_epoch
+        metrics[name]["inner_val_f1_macro"] = fits[name].inner_val_f1
 
-    X_train_t = torch.tensor(X_train_np, dtype=torch.float32)
-    y_train_t = torch.tensor(y_train_np, dtype=torch.long)
-    X_test_t = torch.tensor(X_test_np, dtype=torch.float32)
+    # Choix sur la validation interne, pas sur le test
+    best = max(fits, key=lambda name: fits[name].inner_val_f1)
+    save_checkpoint(DL_MODELS_DIR / "mlp_best.pt", best, fits[best], metrics[best])
 
-    # Poids racine carrée équilibrés (cohérent avec XGB_Reg_27_SqrtBalanced)
-    raw_weights = compute_class_weight(
-        class_weight="balanced",
-        classes=np.arange(len(FAULT_CLASSES)),
-        y=y_train_np,
-    )
-    sqrt_weights = torch.tensor(np.sqrt(raw_weights), dtype=torch.float32, device=device)
-
-    ce_metrics, ce_tr, ce_va, _, ce_state = _train_single_mlp(
-        X_train_t, y_train_t, X_test_t, y_test_np,
-        nn.CrossEntropyLoss(), "DefectMLP_CrossEntropy", device,
-    )
-    fl_metrics, fl_tr, fl_va, fl_preds, fl_state = _train_single_mlp(
-        X_train_t, y_train_t, X_test_t, y_test_np,
-        FocalLoss(alpha=sqrt_weights, gamma=MLP_CONFIG["focal_gamma"]),
-        "DefectMLP_FocalLoss_SqrtBalanced", device,
+    ce, fl = fits["mlp_ce"], fits["mlp_focal_sqrt"]
+    _save_plots(
+        (ce.train_losses, ce.inner_val_losses),
+        (fl.train_losses, fl.inner_val_losses),
+        metrics["mlp_ce"], metrics["mlp_focal_sqrt"], preds["mlp_focal_sqrt"], y_test,
     )
 
-    best_name, best_state = (
-        ("DefectMLP_FocalLoss_SqrtBalanced", fl_state)
-        if fl_metrics["f1_macro"] >= ce_metrics["f1_macro"]
-        else ("DefectMLP_CrossEntropy", ce_state)
-    )
-    torch.save(best_state, DL_MODELS_DIR / "mlp_best.pt")
-
-    _save_plots((ce_tr, ce_va), (fl_tr, fl_va), ce_metrics, fl_metrics, fl_preds, y_test_np)
-
+    hidden = ("per_class_report", "confusion_matrix")
     summary = {
-        "device": str(device),
-        "best_dl_model": best_name,
+        "device": str(get_device()),
+        "best_mlp": best,
+        "selection": "F1 macro sur la validation interne",
         "xgboost_baseline": XGBOOST_BASELINE,
-        "mlp_cross_entropy": {k: v for k, v in ce_metrics.items() if k != "per_class_report"},
-        "mlp_focal_loss": {k: v for k, v in fl_metrics.items() if k != "per_class_report"},
+        **{name: {k: v for k, v in m.items() if k not in hidden} for name, m in metrics.items()},
     }
     (DL_REPORTS_DIR / "mlp_results.json").write_text(
-        json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8"
+        json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8", newline="\n"
     )
     print(json.dumps(summary, indent=2, ensure_ascii=False))
     return summary

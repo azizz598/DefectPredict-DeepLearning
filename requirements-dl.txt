@@ -1,5 +1,5 @@
 # Dépendances pour la partie Deep Learning locale (DefectPredict DeepLearning)
-torch>=2.2.0
+torch==2.16.0
 numpy==1.26.4
 pandas==2.2.3
 scikit-learn==1.5.2

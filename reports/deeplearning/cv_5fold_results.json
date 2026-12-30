@@ -1,183 +1,497 @@
 {
   "n_splits": 5,
   "train_samples": 1552,
+  "config": {
+    "cv": {
+      "n_splits": 5,
+      "shuffle": true,
+      "random_state": 42
+    },
+    "inner_validation_size": 0.15,
+    "mlp": {
+      "hidden_dims": [
+        128,
+        64,
+        32
+      ],
+      "dropout": 0.3,
+      "epochs": 80,
+      "batch_size": 64,
+      "lr": 0.001,
+      "weight_decay": 0.0001,
+      "focal_gamma": 2.0,
+      "seed": 42
+    },
+    "ae_classifier": {
+      "hidden_dim": 20,
+      "latent_dim": 8,
+      "classifier_dims": [
+        32,
+        16
+      ],
+      "dropout": 0.25,
+      "ae_epochs": 60,
+      "cls_epochs": 80,
+      "batch_size": 64,
+      "lr": 0.001,
+      "weight_decay": 0.0001,
+      "freeze_encoder": false,
+      "focal_gamma": 2.0,
+      "seed": 42
+    },
+    "candidates": {
+      "mlp_ce": {
+        "label": "MLP (CrossEntropy)",
+        "kind": "mlp",
+        "loss": "ce",
+        "weight_power": 0.0
+      },
+      "mlp_ce_balanced": {
+        "label": "MLP (CrossEntropy équilibrée)",
+        "kind": "mlp",
+        "loss": "ce",
+        "weight_power": 1.0
+      },
+      "mlp_focal_sqrt": {
+        "label": "MLP (Focal, poids racine)",
+        "kind": "mlp",
+        "loss": "focal",
+        "weight_power": 0.5
+      },
+      "mlp_focal_balanced": {
+        "label": "MLP (Focal équilibrée)",
+        "kind": "mlp",
+        "loss": "focal",
+        "weight_power": 1.0
+      },
+      "ae_mlp_focal_balanced": {
+        "label": "Autoencoder + MLP (Focal équilibrée)",
+        "kind": "ae_classifier",
+        "loss": "focal",
+        "weight_power": 1.0
+      }
+    }
+  },
   "models": {
-    "MLP_CrossEntropy": {
+    "mlp_ce": {
+      "label": "MLP (CrossEntropy)",
       "summary": {
         "accuracy": {
-          "mean": 0.7326,
-          "std": 0.0112
+          "mean": 0.7577,
+          "std": 0.0057
         },
         "precision_macro": {
-          "mean": 0.7157,
-          "std": 0.0103
+          "mean": 0.7743,
+          "std": 0.0187
         },
         "recall_macro": {
-          "mean": 0.8145,
-          "std": 0.0128
+          "mean": 0.7822,
+          "std": 0.0312
         },
         "f1_macro": {
-          "mean": 0.7479,
-          "std": 0.0074
+          "mean": 0.7763,
+          "std": 0.024
         },
         "balanced_accuracy": {
-          "mean": 0.8145,
-          "std": 0.0128
+          "mean": 0.7822,
+          "std": 0.0312
         }
       },
       "folds": [
         {
-          "model_name": "MLP_CE_fold1",
-          "accuracy": 0.7299,
-          "precision_macro": 0.7088,
-          "recall_macro": 0.8204,
-          "f1_macro": 0.7503,
-          "balanced_accuracy": 0.8204,
+          "model_name": "mlp_ce_fold1",
+          "accuracy": 0.7556,
+          "precision_macro": 0.7916,
+          "recall_macro": 0.7855,
+          "f1_macro": 0.7875,
+          "balanced_accuracy": 0.7855,
           "recall_per_class": {
-            "Pastry": 0.84,
+            "Pastry": 0.6,
             "Z_Scratch": 0.8333,
-            "K_Scatch": 0.9524,
-            "Stains": 1.0,
-            "Dirtiness": 0.8889,
-            "Bumps": 0.7188,
-            "Other_Faults": 0.5093
-          }
-        },
-        {
-          "model_name": "MLP_CE_fold2",
-          "accuracy": 0.7524,
-          "precision_macro": 0.7346,
-          "recall_macro": 0.8227,
-          "f1_macro": 0.7593,
-          "balanced_accuracy": 0.8227,
-          "recall_per_class": {
-            "Pastry": 0.72,
-            "Z_Scratch": 0.8667,
-            "K_Scatch": 0.9683,
-            "Stains": 1.0,
-            "Dirtiness": 0.8889,
-            "Bumps": 0.75,
-            "Other_Faults": 0.5648
-          }
-        },
-        {
-          "model_name": "MLP_CE_fold3",
-          "accuracy": 0.7194,
-          "precision_macro": 0.7048,
-          "recall_macro": 0.8173,
-          "f1_macro": 0.7398,
-          "balanced_accuracy": 0.8173,
-          "recall_per_class": {
-            "Pastry": 0.88,
-            "Z_Scratch": 1.0,
             "K_Scatch": 0.9365,
             "Stains": 1.0,
             "Dirtiness": 0.7778,
-            "Bumps": 0.6406,
-            "Other_Faults": 0.486
-          }
+            "Bumps": 0.6562,
+            "Other_Faults": 0.6944
+          },
+          "best_epoch": 36
         },
         {
-          "model_name": "MLP_CE_fold4",
-          "accuracy": 0.7355,
-          "precision_macro": 0.7172,
-          "recall_macro": 0.7893,
-          "f1_macro": 0.7399,
-          "balanced_accuracy": 0.7893,
+          "model_name": "mlp_ce_fold2",
+          "accuracy": 0.7653,
+          "precision_macro": 0.7735,
+          "recall_macro": 0.7809,
+          "f1_macro": 0.7755,
+          "balanced_accuracy": 0.7809,
           "recall_per_class": {
-            "Pastry": 0.72,
+            "Pastry": 0.52,
+            "Z_Scratch": 0.8667,
+            "K_Scatch": 0.9683,
+            "Stains": 0.9167,
+            "Dirtiness": 0.7778,
+            "Bumps": 0.75,
+            "Other_Faults": 0.6667
+          },
+          "best_epoch": 77
+        },
+        {
+          "model_name": "mlp_ce_fold3",
+          "accuracy": 0.7484,
+          "precision_macro": 0.7783,
+          "recall_macro": 0.8069,
+          "f1_macro": 0.7911,
+          "balanced_accuracy": 0.8069,
+          "recall_per_class": {
+            "Pastry": 0.76,
+            "Z_Scratch": 0.9355,
+            "K_Scatch": 0.9365,
+            "Stains": 1.0,
+            "Dirtiness": 0.7778,
+            "Bumps": 0.5938,
+            "Other_Faults": 0.6449
+          },
+          "best_epoch": 74
+        },
+        {
+          "model_name": "mlp_ce_fold4",
+          "accuracy": 0.7581,
+          "precision_macro": 0.7393,
+          "recall_macro": 0.7248,
+          "f1_macro": 0.7303,
+          "balanced_accuracy": 0.7248,
+          "recall_per_class": {
+            "Pastry": 0.6,
             "Z_Scratch": 0.871,
             "K_Scatch": 0.9516,
             "Stains": 0.9091,
-            "Dirtiness": 0.7778,
-            "Bumps": 0.7538,
-            "Other_Faults": 0.5421
-          }
+            "Dirtiness": 0.3333,
+            "Bumps": 0.7077,
+            "Other_Faults": 0.7009
+          },
+          "best_epoch": 38
         },
         {
-          "model_name": "MLP_CE_fold5",
-          "accuracy": 0.7258,
-          "precision_macro": 0.7131,
-          "recall_macro": 0.8229,
-          "f1_macro": 0.7503,
-          "balanced_accuracy": 0.8229,
+          "model_name": "mlp_ce_fold5",
+          "accuracy": 0.7613,
+          "precision_macro": 0.7886,
+          "recall_macro": 0.8128,
+          "f1_macro": 0.797,
+          "balanced_accuracy": 0.8128,
           "recall_per_class": {
-            "Pastry": 0.8077,
-            "Z_Scratch": 0.9333,
-            "K_Scatch": 0.9194,
+            "Pastry": 0.6923,
+            "Z_Scratch": 0.9667,
+            "K_Scatch": 0.9355,
             "Stains": 1.0,
-            "Dirtiness": 0.875,
+            "Dirtiness": 0.75,
             "Bumps": 0.7344,
-            "Other_Faults": 0.4907
-          }
+            "Other_Faults": 0.6111
+          },
+          "best_epoch": 64
         }
       ]
     },
-    "MLP_FocalLoss": {
+    "mlp_ce_balanced": {
+      "label": "MLP (CrossEntropy équilibrée)",
       "summary": {
         "accuracy": {
-          "mean": 0.6533,
-          "std": 0.0143
+          "mean": 0.7197,
+          "std": 0.0136
         },
         "precision_macro": {
-          "mean": 0.6566,
-          "std": 0.0182
+          "mean": 0.6972,
+          "std": 0.0094
         },
         "recall_macro": {
-          "mean": 0.7921,
-          "std": 0.0179
+          "mean": 0.8089,
+          "std": 0.0098
         },
         "f1_macro": {
-          "mean": 0.6726,
-          "std": 0.0191
+          "mean": 0.7307,
+          "std": 0.0062
         },
         "balanced_accuracy": {
-          "mean": 0.7921,
-          "std": 0.0179
+          "mean": 0.8089,
+          "std": 0.0098
         }
       },
       "folds": [
         {
-          "model_name": "MLP_Focal_fold1",
-          "accuracy": 0.6688,
-          "precision_macro": 0.6714,
-          "recall_macro": 0.8153,
-          "f1_macro": 0.6953,
-          "balanced_accuracy": 0.8153,
+          "model_name": "mlp_ce_balanced_fold1",
+          "accuracy": 0.717,
+          "precision_macro": 0.6917,
+          "recall_macro": 0.8132,
+          "f1_macro": 0.732,
+          "balanced_accuracy": 0.8132,
           "recall_per_class": {
-            "Pastry": 0.96,
-            "Z_Scratch": 0.9,
-            "K_Scatch": 0.9683,
+            "Pastry": 0.8,
+            "Z_Scratch": 0.8667,
+            "K_Scatch": 0.9365,
             "Stains": 1.0,
             "Dirtiness": 0.8889,
-            "Bumps": 0.7031,
-            "Other_Faults": 0.287
-          }
+            "Bumps": 0.7188,
+            "Other_Faults": 0.4815
+          },
+          "best_epoch": 56
         },
         {
-          "model_name": "MLP_Focal_fold2",
-          "accuracy": 0.6463,
-          "precision_macro": 0.6366,
-          "recall_macro": 0.7728,
-          "f1_macro": 0.6524,
-          "balanced_accuracy": 0.7728,
+          "model_name": "mlp_ce_balanced_fold2",
+          "accuracy": 0.7395,
+          "precision_macro": 0.7015,
+          "recall_macro": 0.813,
+          "f1_macro": 0.7337,
+          "balanced_accuracy": 0.813,
           "recall_per_class": {
             "Pastry": 0.68,
             "Z_Scratch": 0.8667,
             "K_Scatch": 0.9683,
             "Stains": 1.0,
             "Dirtiness": 0.8889,
-            "Bumps": 0.7188,
-            "Other_Faults": 0.287
-          }
+            "Bumps": 0.75,
+            "Other_Faults": 0.537
+          },
+          "best_epoch": 62
         },
         {
-          "model_name": "MLP_Focal_fold3",
-          "accuracy": 0.629,
-          "precision_macro": 0.6364,
-          "recall_macro": 0.7861,
-          "f1_macro": 0.6472,
-          "balanced_accuracy": 0.7861,
+          "model_name": "mlp_ce_balanced_fold3",
+          "accuracy": 0.7,
+          "precision_macro": 0.6831,
+          "recall_macro": 0.8075,
+          "f1_macro": 0.7186,
+          "balanced_accuracy": 0.8075,
+          "recall_per_class": {
+            "Pastry": 0.88,
+            "Z_Scratch": 1.0,
+            "K_Scatch": 0.9365,
+            "Stains": 1.0,
+            "Dirtiness": 0.7778,
+            "Bumps": 0.6094,
+            "Other_Faults": 0.4486
+          },
+          "best_epoch": 57
+        },
+        {
+          "model_name": "mlp_ce_balanced_fold4",
+          "accuracy": 0.729,
+          "precision_macro": 0.7109,
+          "recall_macro": 0.791,
+          "f1_macro": 0.7343,
+          "balanced_accuracy": 0.791,
+          "recall_per_class": {
+            "Pastry": 0.76,
+            "Z_Scratch": 0.871,
+            "K_Scatch": 0.9516,
+            "Stains": 0.9091,
+            "Dirtiness": 0.7778,
+            "Bumps": 0.7538,
+            "Other_Faults": 0.514
+          },
+          "best_epoch": 62
+        },
+        {
+          "model_name": "mlp_ce_balanced_fold5",
+          "accuracy": 0.7129,
+          "precision_macro": 0.6986,
+          "recall_macro": 0.82,
+          "f1_macro": 0.7351,
+          "balanced_accuracy": 0.82,
+          "recall_per_class": {
+            "Pastry": 0.8462,
+            "Z_Scratch": 0.9333,
+            "K_Scatch": 0.9194,
+            "Stains": 1.0,
+            "Dirtiness": 0.875,
+            "Bumps": 0.7031,
+            "Other_Faults": 0.463
+          },
+          "best_epoch": 56
+        }
+      ]
+    },
+    "mlp_focal_sqrt": {
+      "label": "MLP (Focal, poids racine)",
+      "summary": {
+        "accuracy": {
+          "mean": 0.7261,
+          "std": 0.0082
+        },
+        "precision_macro": {
+          "mean": 0.717,
+          "std": 0.0091
+        },
+        "recall_macro": {
+          "mean": 0.8114,
+          "std": 0.0114
+        },
+        "f1_macro": {
+          "mean": 0.7448,
+          "std": 0.0077
+        },
+        "balanced_accuracy": {
+          "mean": 0.8114,
+          "std": 0.0114
+        }
+      },
+      "folds": [
+        {
+          "model_name": "mlp_focal_sqrt_fold1",
+          "accuracy": 0.7331,
+          "precision_macro": 0.7198,
+          "recall_macro": 0.8314,
+          "f1_macro": 0.7593,
+          "balanced_accuracy": 0.8314,
+          "recall_per_class": {
+            "Pastry": 0.92,
+            "Z_Scratch": 0.8333,
+            "K_Scatch": 0.9365,
+            "Stains": 1.0,
+            "Dirtiness": 0.8889,
+            "Bumps": 0.75,
+            "Other_Faults": 0.4907
+          },
+          "best_epoch": 43
+        },
+        {
+          "model_name": "mlp_focal_sqrt_fold2",
+          "accuracy": 0.7331,
+          "precision_macro": 0.7176,
+          "recall_macro": 0.8122,
+          "f1_macro": 0.7426,
+          "balanced_accuracy": 0.8122,
+          "recall_per_class": {
+            "Pastry": 0.68,
+            "Z_Scratch": 0.8667,
+            "K_Scatch": 0.9683,
+            "Stains": 1.0,
+            "Dirtiness": 0.8889,
+            "Bumps": 0.7812,
+            "Other_Faults": 0.5
+          },
+          "best_epoch": 67
+        },
+        {
+          "model_name": "mlp_focal_sqrt_fold3",
+          "accuracy": 0.7161,
+          "precision_macro": 0.7048,
+          "recall_macro": 0.8108,
+          "f1_macro": 0.7373,
+          "balanced_accuracy": 0.8108,
+          "recall_per_class": {
+            "Pastry": 0.8,
+            "Z_Scratch": 1.0,
+            "K_Scatch": 0.9365,
+            "Stains": 1.0,
+            "Dirtiness": 0.7778,
+            "Bumps": 0.7031,
+            "Other_Faults": 0.4579
+          },
+          "best_epoch": 55
+        },
+        {
+          "model_name": "mlp_focal_sqrt_fold4",
+          "accuracy": 0.7323,
+          "precision_macro": 0.7319,
+          "recall_macro": 0.7967,
+          "f1_macro": 0.7453,
+          "balanced_accuracy": 0.7967,
+          "recall_per_class": {
+            "Pastry": 0.76,
+            "Z_Scratch": 0.871,
+            "K_Scatch": 0.9516,
+            "Stains": 0.9091,
+            "Dirtiness": 0.7778,
+            "Bumps": 0.8308,
+            "Other_Faults": 0.4766
+          },
+          "best_epoch": 51
+        },
+        {
+          "model_name": "mlp_focal_sqrt_fold5",
+          "accuracy": 0.7161,
+          "precision_macro": 0.7111,
+          "recall_macro": 0.8057,
+          "f1_macro": 0.7396,
+          "balanced_accuracy": 0.8057,
+          "recall_per_class": {
+            "Pastry": 0.8462,
+            "Z_Scratch": 0.9333,
+            "K_Scatch": 0.9194,
+            "Stains": 1.0,
+            "Dirtiness": 0.75,
+            "Bumps": 0.7188,
+            "Other_Faults": 0.4722
+          },
+          "best_epoch": 56
+        }
+      ]
+    },
+    "mlp_focal_balanced": {
+      "label": "MLP (Focal équilibrée)",
+      "summary": {
+        "accuracy": {
+          "mean": 0.6392,
+          "std": 0.0161
+        },
+        "precision_macro": {
+          "mean": 0.6439,
+          "std": 0.0171
+        },
+        "recall_macro": {
+          "mean": 0.7829,
+          "std": 0.0214
+        },
+        "f1_macro": {
+          "mean": 0.6557,
+          "std": 0.0226
+        },
+        "balanced_accuracy": {
+          "mean": 0.7829,
+          "std": 0.0214
+        }
+      },
+      "folds": [
+        {
+          "model_name": "mlp_focal_balanced_fold1",
+          "accuracy": 0.6592,
+          "precision_macro": 0.6646,
+          "recall_macro": 0.8139,
+          "f1_macro": 0.6895,
+          "balanced_accuracy": 0.8139,
+          "recall_per_class": {
+            "Pastry": 1.0,
+            "Z_Scratch": 0.9,
+            "K_Scatch": 0.9524,
+            "Stains": 1.0,
+            "Dirtiness": 0.8889,
+            "Bumps": 0.6875,
+            "Other_Faults": 0.2685
+          },
+          "best_epoch": 79
+        },
+        {
+          "model_name": "mlp_focal_balanced_fold2",
+          "accuracy": 0.6302,
+          "precision_macro": 0.6257,
+          "recall_macro": 0.7592,
+          "f1_macro": 0.6329,
+          "balanced_accuracy": 0.7592,
+          "recall_per_class": {
+            "Pastry": 0.6,
+            "Z_Scratch": 0.8667,
+            "K_Scatch": 0.9524,
+            "Stains": 1.0,
+            "Dirtiness": 0.8889,
+            "Bumps": 0.7656,
+            "Other_Faults": 0.2407
+          },
+          "best_epoch": 48
+        },
+        {
+          "model_name": "mlp_focal_balanced_fold3",
+          "accuracy": 0.6129,
+          "precision_macro": 0.6295,
+          "recall_macro": 0.7794,
+          "f1_macro": 0.6291,
+          "balanced_accuracy": 0.7794,
           "recall_per_class": {
             "Pastry": 0.92,
             "Z_Scratch": 1.0,
@@ -185,71 +499,75 @@
             "Stains": 1.0,
             "Dirtiness": 0.7778,
             "Bumps": 0.6719,
-            "Other_Faults": 0.1963
-          }
+            "Other_Faults": 0.1495
+          },
+          "best_epoch": 53
         },
         {
-          "model_name": "MLP_Focal_fold4",
-          "accuracy": 0.6581,
-          "precision_macro": 0.6817,
-          "recall_macro": 0.7753,
-          "f1_macro": 0.6855,
-          "balanced_accuracy": 0.7753,
+          "model_name": "mlp_focal_balanced_fold4",
+          "accuracy": 0.6452,
+          "precision_macro": 0.6643,
+          "recall_macro": 0.7617,
+          "f1_macro": 0.6693,
+          "balanced_accuracy": 0.7617,
           "recall_per_class": {
             "Pastry": 0.8,
-            "Z_Scratch": 0.9355,
+            "Z_Scratch": 0.871,
             "K_Scatch": 0.9677,
             "Stains": 0.9091,
             "Dirtiness": 0.7778,
-            "Bumps": 0.7846,
+            "Bumps": 0.7538,
             "Other_Faults": 0.2523
-          }
+          },
+          "best_epoch": 77
         },
         {
-          "model_name": "MLP_Focal_fold5",
-          "accuracy": 0.6645,
-          "precision_macro": 0.6571,
-          "recall_macro": 0.8112,
-          "f1_macro": 0.6825,
-          "balanced_accuracy": 0.8112,
+          "model_name": "mlp_focal_balanced_fold5",
+          "accuracy": 0.6484,
+          "precision_macro": 0.6354,
+          "recall_macro": 0.8002,
+          "f1_macro": 0.6575,
+          "balanced_accuracy": 0.8002,
           "recall_per_class": {
             "Pastry": 0.8846,
-            "Z_Scratch": 1.0,
+            "Z_Scratch": 0.9667,
             "K_Scatch": 0.9194,
             "Stains": 1.0,
             "Dirtiness": 0.875,
-            "Bumps": 0.7031,
-            "Other_Faults": 0.2963
-          }
+            "Bumps": 0.6875,
+            "Other_Faults": 0.2685
+          },
+          "best_epoch": 65
         }
       ]
     },
-    "AE_MLP_FocalLoss": {
+    "ae_mlp_focal_balanced": {
+      "label": "Autoencoder + MLP (Focal équilibrée)",
       "summary": {
         "accuracy": {
-          "mean": 0.5773,
-          "std": 0.0117
+          "mean": 0.5734,
+          "std": 0.0128
         },
         "precision_macro": {
-          "mean": 0.589,
-          "std": 0.0157
+          "mean": 0.5723,
+          "std": 0.0156
         },
         "recall_macro": {
-          "mean": 0.7527,
-          "std": 0.0178
+          "mean": 0.7465,
+          "std": 0.0153
         },
         "f1_macro": {
-          "mean": 0.594,
-          "std": 0.0123
+          "mean": 0.5813,
+          "std": 0.0182
         },
         "balanced_accuracy": {
-          "mean": 0.7527,
-          "std": 0.0178
+          "mean": 0.7465,
+          "std": 0.0153
         }
       },
       "folds": [
         {
-          "model_name": "AE_MLP_fold1",
+          "model_name": "ae_mlp_focal_balanced_fold1",
           "accuracy": 0.5723,
           "precision_macro": 0.5972,
           "recall_macro": 0.7725,
@@ -263,31 +581,33 @@
             "Dirtiness": 1.0,
             "Bumps": 0.625,
             "Other_Faults": 0.1019
-          }
+          },
+          "best_epoch": 51
         },
         {
-          "model_name": "AE_MLP_fold2",
-          "accuracy": 0.582,
-          "precision_macro": 0.6027,
-          "recall_macro": 0.7508,
-          "f1_macro": 0.5982,
-          "balanced_accuracy": 0.7508,
+          "model_name": "ae_mlp_focal_balanced_fold2",
+          "accuracy": 0.5723,
+          "precision_macro": 0.5576,
+          "recall_macro": 0.745,
+          "f1_macro": 0.5611,
+          "balanced_accuracy": 0.745,
           "recall_per_class": {
-            "Pastry": 0.72,
-            "Z_Scratch": 0.8667,
+            "Pastry": 0.68,
+            "Z_Scratch": 0.9,
             "K_Scatch": 1.0,
             "Stains": 1.0,
             "Dirtiness": 0.8889,
-            "Bumps": 0.6875,
-            "Other_Faults": 0.0926
-          }
+            "Bumps": 0.6719,
+            "Other_Faults": 0.0741
+          },
+          "best_epoch": 40
         },
         {
-          "model_name": "AE_MLP_fold3",
+          "model_name": "ae_mlp_focal_balanced_fold3",
           "accuracy": 0.5581,
-          "precision_macro": 0.5606,
+          "precision_macro": 0.555,
           "recall_macro": 0.7473,
-          "f1_macro": 0.5771,
+          "f1_macro": 0.5728,
           "balanced_accuracy": 0.7473,
           "recall_per_class": {
             "Pastry": 0.88,
@@ -297,15 +617,16 @@
             "Dirtiness": 0.7778,
             "Bumps": 0.625,
             "Other_Faults": 0.028
-          }
+          },
+          "best_epoch": 61
         },
         {
-          "model_name": "AE_MLP_fold4",
-          "accuracy": 0.5935,
-          "precision_macro": 0.5837,
-          "recall_macro": 0.7232,
-          "f1_macro": 0.5878,
-          "balanced_accuracy": 0.7232,
+          "model_name": "ae_mlp_focal_balanced_fold4",
+          "accuracy": 0.5968,
+          "precision_macro": 0.5811,
+          "recall_macro": 0.7246,
+          "f1_macro": 0.5856,
+          "balanced_accuracy": 0.7246,
           "recall_per_class": {
             "Pastry": 0.76,
             "Z_Scratch": 0.871,
@@ -313,27 +634,30 @@
             "Stains": 0.9091,
             "Dirtiness": 0.6667,
             "Bumps": 0.7692,
-            "Other_Faults": 0.1028
-          }
+            "Other_Faults": 0.1121
+          },
+          "best_epoch": 52
         },
         {
-          "model_name": "AE_MLP_fold5",
-          "accuracy": 0.5806,
-          "precision_macro": 0.6007,
-          "recall_macro": 0.7699,
-          "f1_macro": 0.5924,
-          "balanced_accuracy": 0.7699,
+          "model_name": "ae_mlp_focal_balanced_fold5",
+          "accuracy": 0.5677,
+          "precision_macro": 0.5707,
+          "recall_macro": 0.743,
+          "f1_macro": 0.5727,
+          "balanced_accuracy": 0.743,
           "recall_per_class": {
-            "Pastry": 0.8846,
+            "Pastry": 0.8462,
             "Z_Scratch": 0.9667,
-            "K_Scatch": 0.9677,
+            "K_Scatch": 0.9516,
             "Stains": 1.0,
-            "Dirtiness": 0.875,
+            "Dirtiness": 0.75,
             "Bumps": 0.5938,
-            "Other_Faults": 0.1019
-          }
+            "Other_Faults": 0.0926
+          },
+          "best_epoch": 62
         }
       ]
     }
-  }
+  },
+  "best_candidate": "mlp_ce"
 }

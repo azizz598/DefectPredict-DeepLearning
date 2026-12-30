@@ -1,27 +1,53 @@
 {
   "device": "cpu",
-  "best_dl_model": "DefectMLP_FocalLoss_SqrtBalanced",
+  "best_mlp": "mlp_ce",
+  "selection": "F1 macro sur la validation interne",
   "xgboost_baseline": {
     "model_name": "XGB_Reg_27_SqrtBalanced",
     "accuracy": 0.7995,
+    "precision_macro": 0.8296,
     "recall_macro": 0.8251,
     "f1_macro": 0.8266,
-    "balanced_accuracy": 0.8251
+    "balanced_accuracy": 0.8251,
+    "cv_f1_macro_mean": 0.8172,
+    "cv_f1_macro_std": 0.0228
   },
-  "mlp_cross_entropy": {
-    "model_name": "DefectMLP_CrossEntropy",
-    "accuracy": 0.7532,
-    "precision_macro": 0.7948,
-    "recall_macro": 0.7644,
-    "f1_macro": 0.7756,
-    "balanced_accuracy": 0.7644
+  "mlp_ce": {
+    "model_name": "MLP (CrossEntropy)",
+    "accuracy": 0.7455,
+    "precision_macro": 0.7726,
+    "recall_macro": 0.7602,
+    "f1_macro": 0.7642,
+    "balanced_accuracy": 0.7602,
+    "recall_per_class": {
+      "Pastry": 0.6562,
+      "Z_Scratch": 0.8947,
+      "K_Scatch": 0.9487,
+      "Stains": 0.8571,
+      "Dirtiness": 0.6364,
+      "Bumps": 0.6914,
+      "Other_Faults": 0.637
+    },
+    "best_epoch": 56,
+    "inner_val_f1_macro": 0.7755
   },
-  "mlp_focal_loss": {
-    "model_name": "DefectMLP_FocalLoss_SqrtBalanced",
-    "accuracy": 0.7404,
-    "precision_macro": 0.7631,
-    "recall_macro": 0.8226,
-    "f1_macro": 0.7761,
-    "balanced_accuracy": 0.8226
+  "mlp_focal_sqrt": {
+    "model_name": "MLP (Focal, poids racine)",
+    "accuracy": 0.7301,
+    "precision_macro": 0.7472,
+    "recall_macro": 0.8197,
+    "f1_macro": 0.7648,
+    "balanced_accuracy": 0.8197,
+    "recall_per_class": {
+      "Pastry": 0.9062,
+      "Z_Scratch": 0.8947,
+      "K_Scatch": 0.9359,
+      "Stains": 0.8571,
+      "Dirtiness": 0.9091,
+      "Bumps": 0.7531,
+      "Other_Faults": 0.4815
+    },
+    "best_epoch": 55,
+    "inner_val_f1_macro": 0.7701
   }
 }

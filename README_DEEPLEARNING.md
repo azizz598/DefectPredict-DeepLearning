@@ -1,6 +1,6 @@
-# DefectPredict DeepLearning — Partie Deep Learning (Locale)
+# DefectPredict DeepLearning — Partie Deep Learning
 
-Ce dossier étend le projet **DefectPredict** (MLOps) avec un module **Deep Learning (PyTorch)** **100 % local** *(non poussé sur GitHub)*, reposant exactement sur le même dataset (*UCI Steel Plates Faults*, 27 variables, 7 classes, split 80/20 stratifié `random_state=42`).
+Ce dossier étend le projet **DefectPredict** (MLOps) avec un module **Deep Learning (PyTorch)**, reposant exactement sur le même dataset (*UCI Steel Plates Faults*, 27 variables, 7 classes, split 80/20 stratifié `random_state=42`).
 
 ## 1. Contenu ajouté (`src/deeplearning/`)
 
@@ -10,6 +10,7 @@ Ce dossier étend le projet **DefectPredict** (MLOps) avec un module **Deep Lear
   * **`DefectMLP`** (PyTorch : `BatchNorm1d` + `SiLU` + `Dropout`) pour la classification 7 classes.
   * **`FocalLoss`** pondérée pour améliorer la sensibilité sur les classes rares (`Dirtiness`, `Stains`).
   * **`DefectAutoencoder`** (`27 → 20 → 8 → 20 → 27`) pour la détection d'anomalies et de **Data Drift** par erreur de reconstruction (`MSE`).
+* `training.py` : entraînement commun. Choisit le nombre d'époques sur une validation interne (jamais sur le test), puis réentraîne sur toutes les données d'entraînement.
 * `train_mlp.py` : entraîne `DefectMLP (CrossEntropy)` et `DefectMLP (Focal Loss)`, sauvegarde le meilleur checkpoint (`models/deeplearning/mlp_best.pt`) et génère :
   * `reports/deeplearning/mlp_learning_curves.png`
   * `reports/deeplearning/mlp_vs_xgboost.png`
@@ -20,7 +21,7 @@ Ce dossier étend le projet **DefectPredict** (MLOps) avec un module **Deep Lear
   * `reports/deeplearning/autoencoder_roc.png`
   * `reports/deeplearning/autoencoder_drift_results.json`
 * `train_ae_classifier.py` : pré-entraîne `DefectAutoencoder` puis entraîne **`AEClassifier` (Autoencoder + MLP)** avec `FocalLoss` et sauvegarde `models/deeplearning/ae_classifier_best.pt`.
-* `cross_val.py` : validation croisée **`StratifiedKFold` à 5 folds** sur `X_train` sans fuite de données (`MLP CrossEntropy`, `MLP FocalLoss`, `AE + MLP`).
+* `cross_val.py` : validation croisée **`StratifiedKFold` à 5 folds** sur `X_train` sans fuite de données (4 variantes de MLP et `AE + MLP`). Elle désigne le meilleur modèle.
 * `visualize_embeddings.py` : projections **PCA** et **t-SNE** des embeddings latents (8D) + score de silhouette.
 * `compare_models.py` : comparaison complète **`XGBoost` vs `MLP` vs `Autoencoder + MLP`** (`accuracy`, `precision macro`, `recall macro`, `F1 macro`, `recall par classe`, matrices de confusion) avec journalisation **MLflow**.
 
@@ -43,5 +44,5 @@ python -m src.deeplearning.compare_models
 ```
 
 ## 3. Angle scientifique pour la soutenance
-* **Classification :** le Deep Learning tabulaire (`MLP` / `Focal Loss`) bat-il `XGBoost` sur `1 941` lignes ? Comparaison chiffrée honnête.
+* **Classification :** le Deep Learning tabulaire (`MLP` / `Focal Loss`) bat-il `XGBoost` sur `1 941` lignes ? Non : F1 macro de 0.776 contre 0.817 en validation croisée (détails dans `docs/deep_learning.md`).
 * **Monitoring :** comparaison entre **Evidently AI** *(statistique univariée)* et **Autoencoder** *(Deep Learning multivarié via MSE & ROC-AUC)* sur le même scénario de Data Drift.

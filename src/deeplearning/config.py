@@ -53,9 +53,13 @@ SPLIT_RANDOM_STATE = 42
 XGBOOST_BASELINE = {
     "model_name": "XGB_Reg_27_SqrtBalanced",
     "accuracy": 0.7995,
+    "precision_macro": 0.8296,
     "recall_macro": 0.8251,
     "f1_macro": 0.8266,
     "balanced_accuracy": 0.8251,
+    # Mêmes 5 folds (reports/ml/tuning/tuning_comparison.csv)
+    "cv_f1_macro_mean": 0.8172,
+    "cv_f1_macro_std": 0.0228,
 }
 
 # Hyperparamètres par défaut (rapides sur CPU ou GPU Colab)
@@ -95,6 +99,9 @@ AE_CLASSIFIER_CONFIG = {
     "focal_gamma": 2.0,
     "seed": 42,
 }
+
+# Part des données d'entraînement réservée au choix du nombre d'époques (jamais le test)
+INNER_VALIDATION_SIZE = 0.15
 
 CV_CONFIG = {
     "n_splits": 5,
