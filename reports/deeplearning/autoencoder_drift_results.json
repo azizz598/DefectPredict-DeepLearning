@@ -1,0 +1,10 @@
+{
+  "device": "cpu",
+  "final_train_mse": 0.0997,
+  "threshold_p95_train": 0.1557,
+  "mean_mse_clean_test": 0.0664,
+  "mean_mse_drifted": 0.4531,
+  "clean_flagged_pct": 5.14,
+  "drift_flagged_pct": 100.0,
+  "drift_detection_roc_auc": 0.9941
+}

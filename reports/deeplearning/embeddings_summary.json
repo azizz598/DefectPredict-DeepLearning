@@ -1,0 +1,10 @@
+{
+  "latent_dim": 8,
+  "test_samples": 389,
+  "pca_explained_variance_ratio": [
+    0.3015,
+    0.2661
+  ],
+  "silhouette_raw_27d": 0.0007,
+  "silhouette_latent_8d": -0.0456
+}

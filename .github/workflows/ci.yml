@@ -14,5 +14,7 @@ jobs:
           python-version: "3.11"
           cache: pip
       - run: pip install -r requirements.txt
+      - run: pip install -r requirements-ml.txt
       - run: dvc repro
       - run: python -m pytest -q
+      - run: docker build -t defectpredict-api .

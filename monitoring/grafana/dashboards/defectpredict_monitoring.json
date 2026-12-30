@@ -82,8 +82,8 @@
             "mode": "absolute",
             "steps": [
               { "color": "red", "value": null },
-              { "color": "orange", "value": 0.85 },
-              { "color": "green", "value": 0.90 }
+              { "color": "orange", "value": 0.6995 },
+              { "color": "green", "value": 0.7495 }
             ]
           }
         }
@@ -104,8 +104,8 @@
             "mode": "absolute",
             "steps": [
               { "color": "red", "value": null },
-              { "color": "orange", "value": 0.80 },
-              { "color": "green", "value": 0.85 }
+              { "color": "orange", "value": 0.7251 },
+              { "color": "green", "value": 0.7751 }
             ]
           }
         }
@@ -126,8 +126,8 @@
             "mode": "absolute",
             "steps": [
               { "color": "red", "value": null },
-              { "color": "orange", "value": 0.80 },
-              { "color": "green", "value": 0.85 }
+              { "color": "orange", "value": 0.7266 },
+              { "color": "green", "value": 0.7766 }
             ]
           }
         }

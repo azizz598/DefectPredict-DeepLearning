@@ -1,0 +1,432 @@
+{
+  "baseline_xgboost": {
+    "model_name": "XGB_Reg_27_SqrtBalanced",
+    "accuracy": 0.7995,
+    "precision_macro": 0.8266,
+    "recall_macro": 0.8251,
+    "f1_macro": 0.8266,
+    "balanced_accuracy": 0.8251
+  },
+  "deep_learning_models": {
+    "mlp_crossentropy": {
+      "model_name": "DefectMLP (CrossEntropy)",
+      "accuracy": 0.7326,
+      "precision_macro": 0.7279,
+      "recall_macro": 0.8153,
+      "f1_macro": 0.7538,
+      "balanced_accuracy": 0.8153,
+      "recall_per_class": {
+        "Pastry": 0.875,
+        "Z_Scratch": 0.8947,
+        "K_Scatch": 0.9487,
+        "Stains": 0.8571,
+        "Dirtiness": 0.9091,
+        "Bumps": 0.7037,
+        "Other_Faults": 0.5185
+      },
+      "confusion_matrix": [
+        [
+          28,
+          0,
+          0,
+          0,
+          2,
+          2,
+          0
+        ],
+        [
+          0,
+          34,
+          1,
+          0,
+          0,
+          1,
+          2
+        ],
+        [
+          0,
+          0,
+          74,
+          0,
+          0,
+          2,
+          2
+        ],
+        [
+          0,
+          0,
+          0,
+          12,
+          0,
+          1,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          10,
+          0,
+          1
+        ],
+        [
+          9,
+          1,
+          0,
+          2,
+          1,
+          57,
+          11
+        ],
+        [
+          25,
+          6,
+          1,
+          2,
+          2,
+          29,
+          70
+        ]
+      ],
+      "per_class_report": {
+        "Pastry": {
+          "precision": 0.45161290322580644,
+          "recall": 0.875,
+          "f1-score": 0.5957446808510638,
+          "support": 32.0
+        },
+        "Z_Scratch": {
+          "precision": 0.8292682926829268,
+          "recall": 0.8947368421052632,
+          "f1-score": 0.8607594936708861,
+          "support": 38.0
+        },
+        "K_Scatch": {
+          "precision": 0.9736842105263158,
+          "recall": 0.9487179487179487,
+          "f1-score": 0.961038961038961,
+          "support": 78.0
+        },
+        "Stains": {
+          "precision": 0.75,
+          "recall": 0.8571428571428571,
+          "f1-score": 0.8,
+          "support": 14.0
+        },
+        "Dirtiness": {
+          "precision": 0.6666666666666666,
+          "recall": 0.9090909090909091,
+          "f1-score": 0.7692307692307693,
+          "support": 11.0
+        },
+        "Bumps": {
+          "precision": 0.6195652173913043,
+          "recall": 0.7037037037037037,
+          "f1-score": 0.6589595375722543,
+          "support": 81.0
+        },
+        "Other_Faults": {
+          "precision": 0.8045977011494253,
+          "recall": 0.5185185185185185,
+          "f1-score": 0.6306306306306306,
+          "support": 135.0
+        },
+        "accuracy": 0.7326478149100257,
+        "macro avg": {
+          "precision": 0.727913570234635,
+          "recall": 0.815272968468457,
+          "f1-score": 0.7537662961420807,
+          "support": 389.0
+        },
+        "weighted avg": {
+          "precision": 0.7674806736334989,
+          "recall": 0.7326478149100257,
+          "f1-score": 0.732406492667848,
+          "support": 389.0
+        }
+      }
+    },
+    "mlp_focal_loss": {
+      "model_name": "DefectMLP (FocalLoss)",
+      "accuracy": 0.6684,
+      "precision_macro": 0.6604,
+      "recall_macro": 0.7982,
+      "f1_macro": 0.6796,
+      "balanced_accuracy": 0.7982,
+      "recall_per_class": {
+        "Pastry": 0.8438,
+        "Z_Scratch": 0.8947,
+        "K_Scatch": 0.9744,
+        "Stains": 0.8571,
+        "Dirtiness": 1.0,
+        "Bumps": 0.6914,
+        "Other_Faults": 0.3259
+      },
+      "confusion_matrix": [
+        [
+          27,
+          0,
+          0,
+          0,
+          3,
+          2,
+          0
+        ],
+        [
+          1,
+          34,
+          1,
+          0,
+          0,
+          1,
+          1
+        ],
+        [
+          0,
+          0,
+          76,
+          0,
+          0,
+          2,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          12,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          11,
+          0,
+          0
+        ],
+        [
+          15,
+          1,
+          0,
+          4,
+          1,
+          56,
+          4
+        ],
+        [
+          32,
+          13,
+          3,
+          3,
+          7,
+          33,
+          44
+        ]
+      ],
+      "per_class_report": {
+        "Pastry": {
+          "precision": 0.36,
+          "recall": 0.84375,
+          "f1-score": 0.5046728971962616,
+          "support": 32.0
+        },
+        "Z_Scratch": {
+          "precision": 0.6938775510204082,
+          "recall": 0.8947368421052632,
+          "f1-score": 0.7816091954022989,
+          "support": 38.0
+        },
+        "K_Scatch": {
+          "precision": 0.95,
+          "recall": 0.9743589743589743,
+          "f1-score": 0.9620253164556962,
+          "support": 78.0
+        },
+        "Stains": {
+          "precision": 0.631578947368421,
+          "recall": 0.8571428571428571,
+          "f1-score": 0.7272727272727273,
+          "support": 14.0
+        },
+        "Dirtiness": {
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1-score": 0.6666666666666666,
+          "support": 11.0
+        },
+        "Bumps": {
+          "precision": 0.5894736842105263,
+          "recall": 0.691358024691358,
+          "f1-score": 0.6363636363636364,
+          "support": 81.0
+        },
+        "Other_Faults": {
+          "precision": 0.8979591836734694,
+          "recall": 0.32592592592592595,
+          "f1-score": 0.4782608695652174,
+          "support": 135.0
+        },
+        "accuracy": 0.6683804627249358,
+        "macro avg": {
+          "precision": 0.6604127666104036,
+          "recall": 0.7981818034606256,
+          "f1-score": 0.6795530441317864,
+          "support": 389.0
+        },
+        "weighted avg": {
+          "precision": 0.7591293326964124,
+          "recall": 0.6683804627249358,
+          "f1-score": 0.6542788695913173,
+          "support": 389.0
+        }
+      }
+    },
+    "ae_mlp_focal_loss": {
+      "model_name": "Autoencoder + MLP (FocalLoss)",
+      "accuracy": 0.6067,
+      "precision_macro": 0.6274,
+      "recall_macro": 0.7588,
+      "f1_macro": 0.6212,
+      "balanced_accuracy": 0.7588,
+      "recall_per_class": {
+        "Pastry": 0.7812,
+        "Z_Scratch": 0.9211,
+        "K_Scatch": 0.9615,
+        "Stains": 0.8571,
+        "Dirtiness": 0.9091,
+        "Bumps": 0.7407,
+        "Other_Faults": 0.1407
+      },
+      "confusion_matrix": [
+        [
+          25,
+          0,
+          0,
+          0,
+          5,
+          2,
+          0
+        ],
+        [
+          0,
+          35,
+          2,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          1,
+          75,
+          0,
+          0,
+          2,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          12,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0,
+          10,
+          0,
+          0
+        ],
+        [
+          15,
+          1,
+          1,
+          3,
+          0,
+          60,
+          1
+        ],
+        [
+          43,
+          19,
+          9,
+          5,
+          4,
+          36,
+          19
+        ]
+      ],
+      "per_class_report": {
+        "Pastry": {
+          "precision": 0.30120481927710846,
+          "recall": 0.78125,
+          "f1-score": 0.43478260869565216,
+          "support": 32.0
+        },
+        "Z_Scratch": {
+          "precision": 0.603448275862069,
+          "recall": 0.9210526315789473,
+          "f1-score": 0.7291666666666666,
+          "support": 38.0
+        },
+        "K_Scatch": {
+          "precision": 0.8620689655172413,
+          "recall": 0.9615384615384616,
+          "f1-score": 0.9090909090909091,
+          "support": 78.0
+        },
+        "Stains": {
+          "precision": 0.6,
+          "recall": 0.8571428571428571,
+          "f1-score": 0.7058823529411765,
+          "support": 14.0
+        },
+        "Dirtiness": {
+          "precision": 0.5263157894736842,
+          "recall": 0.9090909090909091,
+          "f1-score": 0.6666666666666666,
+          "support": 11.0
+        },
+        "Bumps": {
+          "precision": 0.594059405940594,
+          "recall": 0.7407407407407407,
+          "f1-score": 0.6593406593406593,
+          "support": 81.0
+        },
+        "Other_Faults": {
+          "precision": 0.9047619047619048,
+          "recall": 0.14074074074074075,
+          "f1-score": 0.24358974358974358,
+          "support": 135.0
+        },
+        "accuracy": 0.6066838046272494,
+        "macro avg": {
+          "precision": 0.6274084515475146,
+          "recall": 0.7587937629760938,
+          "f1-score": 0.6212170867130677,
+          "support": 389.0
+        },
+        "weighted avg": {
+          "precision": 0.7307509272962126,
+          "recall": 0.6066838046272494,
+          "f1-score": 0.5553659711732744,
+          "support": 389.0
+        }
+      }
+    }
+  },
+  "best_dl_model": "DefectMLP (FocalLoss)",
+  "best_dl_f1_macro": 0.6796,
+  "beats_xgboost_f1": false
+}

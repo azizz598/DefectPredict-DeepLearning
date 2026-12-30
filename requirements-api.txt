@@ -1,2 +1,9 @@
 fastapi==0.169.1
 uvicorn==0.58.0
+prometheus_client==0.27.0
+numpy==1.26.4
+pandas==2.2.3
+scipy==1.13.1
+scikit-learn==1.5.2
+xgboost==2.1.4
+joblib>=1.4.0,<1.6.0

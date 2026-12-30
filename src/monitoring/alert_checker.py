@@ -80,7 +80,7 @@ def evaluate_monitoring_state(
                     "severity": "WARNING",
                     "value": f"{accuracy:.4f}",
                     "threshold": f"< {THRESHOLDS['accuracy_warning']}",
-                    "message": "Accuracy sous l'objectif cible (0.90).",
+                    "message": f"Accuracy sous le seuil d'alerte baseline ({THRESHOLDS['accuracy_warning']}).",
                 }
             )
 
@@ -103,7 +103,7 @@ def evaluate_monitoring_state(
                     "severity": "WARNING",
                     "value": f"{macro_recall:.4f}",
                     "threshold": f"< {THRESHOLDS['recall_warning']}",
-                    "message": "Macro Recall sous le seuil cible (0.85).",
+                    "message": f"Macro Recall sous le seuil d'alerte baseline ({THRESHOLDS['recall_warning']}).",
                 }
             )
 
@@ -126,7 +126,7 @@ def evaluate_monitoring_state(
                     "severity": "WARNING",
                     "value": f"{macro_f1:.4f}",
                     "threshold": f"< {THRESHOLDS['f1_warning']}",
-                    "message": "Macro F1-score sous le seuil cible (0.85).",
+                    "message": f"Macro F1-score sous le seuil d'alerte baseline ({THRESHOLDS['f1_warning']}).",
                 }
             )
 

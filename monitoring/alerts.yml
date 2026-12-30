@@ -33,23 +33,34 @@ groups:
 
   - name: defectpredict_ml_quality_alerts
     rules:
-      - alert: DefectPredictLowRecall
-        expr: defectpredict_model_macro_recall < 0.85
+      # Seuils calibrés sur la baseline réelle de XGB_Reg_27_SqrtBalanced
+      # (monitoring_reference.json : Accuracy=0.7995, Recall=0.8251, F1=0.8266 ; chute -0.05 = warning)
+      - alert: DefectPredictLowAccuracy
+        expr: defectpredict_model_accuracy < 0.7495
         for: 5m
         labels:
           severity: warning
         annotations:
-          summary: "Dégradation du Macro Recall (< 0.85)"
-          description: "La capacité du modèle à détecter les défauts réels passe sous le seuil cible."
+          summary: "Dégradation de l'Accuracy (< 0.7495)"
+          description: "L'Accuracy chute de plus de 5 points sous la baseline du modèle (0.7995)."
+
+      - alert: DefectPredictLowRecall
+        expr: defectpredict_model_macro_recall < 0.7751
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Dégradation du Macro Recall (< 0.7751)"
+          description: "Le Macro Recall chute de plus de 5 points sous la baseline du modèle (0.8251)."
 
       - alert: DefectPredictLowF1Score
-        expr: defectpredict_model_macro_f1 < 0.85
+        expr: defectpredict_model_macro_f1 < 0.7766
         for: 5m
         labels:
           severity: warning
         annotations:
-          summary: "Dégradation du Macro F1-score (< 0.85)"
-          description: "Le compromis précision/rappel se dégrade. Envisager une analyse et un réentraînement."
+          summary: "Dégradation du Macro F1-score (< 0.7766)"
+          description: "Le Macro F1-score chute de plus de 5 points sous la baseline du modèle (0.8266). Envisager un réentraînement."
 
       - alert: DefectPredictDataDriftWarning
         expr: defectpredict_data_drift_share >= 0.25

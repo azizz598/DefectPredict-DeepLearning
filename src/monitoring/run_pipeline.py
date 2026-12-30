@@ -17,9 +17,12 @@ from datetime import datetime, timezone
 
 from src.monitoring.alert_checker import run_alert_check_from_files
 from src.monitoring.config import (
+    BASELINE_METRICS,
+    DATASET_VERSION,
     DEFAULT_CURRENT_CLEAN_CSV,
     DEFAULT_CURRENT_DRIFT_CSV,
     DEFAULT_REFERENCE_CSV,
+    MODEL_NAME,
     REPORTS_DIR,
 )
 from src.monitoring.dashboard_generator import generate_dashboard
@@ -45,6 +48,7 @@ def _write_markdown_summary(
 
 **Date :** {now_str}
 **Source des données :** {mode_label}
+**Modèle de référence :** `{MODEL_NAME}` (`{DATASET_VERSION}`)
 **Contrat de données :** `docs/data_contract.md` v1.0.1 (`X_train` = 1 552 réf. / `X_test` = 389 test, split 80/20 stratifié)
 
 ## 1. Comparaison des scénarios de Data Drift (Evidently AI) & Qualité (47 règles schéma)
@@ -95,25 +99,30 @@ def run_full_local_pipeline(use_synthetic: bool = False) -> None:
     )
 
     print("\n=== [4/4] Évaluation des alertes et génération de la synthèse ===")
+    base_acc = float(BASELINE_METRICS["accuracy"])
+    base_rec = float(BASELINE_METRICS["recall_macro"])
+    base_f1 = float(BASELINE_METRICS["f1_macro"])
     clean_alerts = run_alert_check_from_files(
         drift_summary_path=REPORTS_DIR / "drift_clean_summary.json",
         output_path=REPORTS_DIR / "alerts_clean_report.json",
-        accuracy=0.92,
-        macro_recall=0.89,
-        macro_f1=0.90,
+        accuracy=base_acc,
+        macro_recall=base_rec,
+        macro_f1=base_f1,
         latency_p95_seconds=0.18,
         error_rate=0.005,
         availability=0.998,
+        model_version=MODEL_NAME,
     )
     sim_alerts = run_alert_check_from_files(
         drift_summary_path=REPORTS_DIR / "drift_simulated_summary.json",
         output_path=REPORTS_DIR / "alerts_simulated_report.json",
-        accuracy=0.84,
-        macro_recall=0.79,
-        macro_f1=0.81,
+        accuracy=round(base_acc - 0.11, 4),
+        macro_recall=round(base_rec - 0.11, 4),
+        macro_f1=round(base_f1 - 0.11, 4),
         latency_p95_seconds=0.42,
         error_rate=0.015,
         availability=0.995,
+        model_version=MODEL_NAME,
     )
 
     mode_label = (

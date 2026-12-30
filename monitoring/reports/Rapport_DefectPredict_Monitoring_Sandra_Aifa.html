@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<title>Rapport DefectPredict — Reliability & Monitoring (Sandra Aifa)</title>
+<style>
+  @page {
+    size: A4;
+    margin: 14mm 15mm 16mm 15mm;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", "Inter", Arial, sans-serif;
+    color: #0f172a;
+    background: #ffffff;
+    font-size: 9.8pt;
+    line-height: 1.5;
+  }
+
+  /* Cover Banner (matches SA identity card) */
+  .cover-banner {
+    background: linear-gradient(145deg, #0b1b3a 0%, #071226 100%);
+    color: #f8fafc;
+    border-radius: 14px;
+    padding: 20px 24px 18px;
+    margin-bottom: 18px;
+    border: 1px solid #1e3a8a;
+  }
+  .cover-top {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .monogram {
+    width: 52px;
+    height: 52px;
+    border-radius: 13px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 19px;
+    font-weight: 700;
+    color: #c7dcff;
+    background: #162f68;
+    border: 1.5px solid #4d7ee6;
+  }
+  .cover-tag {
+    font-size: 8.5pt;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #60a5fa;
+  }
+  .cover-title {
+    font-size: 18pt;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin: 2px 0;
+    color: #ffffff;
+  }
+  .cover-sub {
+    font-size: 9.5pt;
+    color: #cbd5e1;
+  }
+  .cover-divider {
+    height: 1px;
+    background: rgba(148, 163, 184, 0.25);
+    margin: 14px 0 10px;
+  }
+  .cover-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 8.6pt;
+    color: #cbd5e1;
+  }
+  .cover-meta strong { color: #93c5fd; }
+
+  /* Sections */
+  h2 {
+    font-size: 12.5pt;
+    font-weight: 700;
+    color: #0b1b3a;
+    border-left: 4px solid #2563eb;
+    padding-left: 10px;
+    margin: 16px 0 8px;
+    page-break-after: avoid;
+  }
+  h3 {
+    font-size: 10.2pt;
+    font-weight: 700;
+    color: #1e3a8a;
+    margin: 10px 0 4px;
+    page-break-after: avoid;
+  }
+  p { margin-bottom: 6px; color: #1e293b; }
+  ul { margin: 4px 0 8px 18px; }
+  li { margin-bottom: 3px; color: #1e293b; }
+  code {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 8.6pt;
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    padding: 1px 4px;
+    border-radius: 4px;
+    color: #0f172a;
+  }
+
+  /* KPI cards */
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin: 8px 0 12px;
+    page-break-inside: avoid;
+  }
+  .kpi {
+    border: 1px solid #cbd5e1;
+    border-top: 3px solid #2563eb;
+    border-radius: 8px;
+    padding: 8px 10px;
+    background: #f8fafc;
+  }
+  .kpi.ok { border-top-color: #059669; }
+  .kpi.warn { border-top-color: #d97706; }
+  .kpi.crit { border-top-color: #dc2626; }
+  .kpi-lbl { font-size: 7.8pt; font-weight: 700; text-transform: uppercase; color: #475569; }
+  .kpi-val { font-size: 15pt; font-weight: 800; color: #0f172a; margin: 2px 0; }
+  .kpi.ok .kpi-val { color: #047857; }
+  .kpi.warn .kpi-val { color: #b45309; }
+  .kpi.crit .kpi-val { color: #b91c1c; }
+  .kpi-sub { font-size: 7.6pt; color: #64748b; }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 7px 0 11px;
+    font-size: 8.7pt;
+    page-break-inside: avoid;
+  }
+  th {
+    background: #0b1b3a;
+    color: #ffffff;
+    text-align: left;
+    padding: 6px 8px;
+    font-weight: 600;
+    font-size: 8.2pt;
+  }
+  td {
+    padding: 5.5px 8px;
+    border-bottom: 1px solid #e2e8f0;
+    vertical-align: top;
+  }
+  tr:nth-child(even) td { background: #f8fafc; }
+  .center { text-align: center; }
+  .right { text-align: right; }
+
+  /* Badges */
+  .badge {
+    display: inline-block;
+    padding: 1.5px 6px;
+    border-radius: 999px;
+    font-size: 7.4pt;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .b-ok { background: #d1fae5; color: #065f46; }
+  .b-warn { background: #fef3c7; color: #92400e; }
+  .b-crit { background: #fee2e2; color: #991b1b; }
+  .b-real { background: #dbeafe; color: #1e40af; }
+  .b-sim { background: #e2e8f0; color: #334155; }
+
+  /* Callout & architecture boxes */
+  .callout {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-left: 4px solid #2563eb;
+    border-radius: 8px;
+    padding: 9px 12px;
+    margin: 9px 0 11px;
+    font-size: 9pt;
+    page-break-inside: avoid;
+  }
+  .callout.warn {
+    background: #fffbeb;
+    border-color: #fde68a;
+    border-left-color: #d97706;
+  }
+  .arch-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 8.1pt;
+    line-height: 1.45;
+    white-space: pre;
+    margin: 6px 0 10px;
+    page-break-inside: avoid;
+  }
+
+  /* Two columns */
+  .cols-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 6px 0 8px;
+    page-break-inside: avoid;
+  }
+  .mini-card {
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 9px 11px;
+    background: #ffffff;
+  }
+  .mini-card h4 {
+    font-size: 9.2pt;
+    color: #0b1b3a;
+    margin-bottom: 4px;
+  }
+  .mini-card p, .mini-card li { font-size: 8.6pt; }
+
+  /* Bar chart in HTML */
+  .bar-row {
+    display: grid;
+    grid-template-columns: 95px 1fr 112px;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+    font-size: 8.4pt;
+  }
+  .bar-bg {
+    height: 9px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .bar-fg {
+    height: 100%;
+    background: linear-gradient(90deg, #2563eb, #6366f1);
+    border-radius: 999px;
+  }
+
+  .page-break { page-break-before: always; }
+
+  .footer-note {
+    margin-top: 14px;
+    padding-top: 8px;
+    border-top: 1px solid #cbd5e1;
+    font-size: 8pt;
+    color: #64748b;
+    display: flex;
+    justify-content: space-between;
+  }
+</style>
+</head>
+<body>
+
+  <!-- COVER BANNER -->
+  <div class="cover-banner">
+    <div class="cover-top">
+      <div class="monogram">SA</div>
+      <div>
+        <div class="cover-tag">DefectPredict · Intelligent Predictive Quality Control System</div>
+        <div class="cover-title">Rapport Technique — Reliability &amp; Monitoring</div>
+        <div class="cover-sub">Synthèse globale du projet MLOps, architecture de surveillance et analyse du tableau de bord</div>
+      </div>
+    </div>
+    <div class="cover-divider"></div>
+    <div class="cover-meta">
+      <span><strong>Auteure :</strong> Sandra Aifa — Reliability &amp; Monitoring Lead</span>
+      <span><strong>Dépôt :</strong> github.com/azizz598/DefectPredict</span>
+      <span><strong>Date :</strong> 28/12/2026</span>
+    </div>
+  </div>
+
+  <!-- 1. PRÉSENTATION GÉNÉRALE -->
+  <h2>1. Présentation générale du projet DefectPredict</h2>
+  <p>
+    <strong>DefectPredict</strong> est un système intelligent de contrôle qualité industriel conçu pour
+    détecter et classifier automatiquement les défauts sur des plaques d'acier à partir de leurs mesures
+    physiques. Le problème est formulé comme une <strong>classification supervisée multiclasse</strong>
+    portant sur <strong>7 catégories de défauts</strong> (<code>Fault_Type</code>).
+  </p>
+
+  <div class="kpi-row">
+    <div class="kpi">
+      <div class="kpi-lbl">Observations</div>
+      <div class="kpi-val">1 941</div>
+      <div class="kpi-sub">UCI Steel Plates Faults (0 NaN)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-lbl">Variables</div>
+      <div class="kpi-val">27</div>
+      <div class="kpi-sub">25 numériques + 2 catégorielles</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-lbl">Classes cibles</div>
+      <div class="kpi-val">7</div>
+      <div class="kpi-sub">Ratio déséquilibre ≈ 12,2 : 1</div>
+    </div>
+    <div class="kpi ok">
+      <div class="kpi-lbl">Split officiel</div>
+      <div class="kpi-val">80 / 20</div>
+      <div class="kpi-sub">1 552 Train · 389 Test (stratifié)</div>
+    </div>
+  </div>
+
+  <p>
+    Une approche MLOps est indispensable car un simple notebook ne garantit ni la <strong>reproductibilité</strong>
+    des données, ni le <strong>suivi des modèles</strong>, ni le <strong>déploiement fiable</strong>, ni la
+    <strong>détection d'une dégradation</strong> en production. Le projet repose sur une répartition claire en
+    4 modules intégrés sur GitHub :
+  </p>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width:20%;">Module</th>
+        <th style="width:18%;">Responsable</th>
+        <th style="width:36%;">Rôle &amp; livrables clés sur <code>main</code></th>
+        <th style="width:26%;">Outils</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Data &amp; Pipeline</strong></td>
+        <td>Aziz Jlassi</td>
+        <td>Pipeline reproductible depuis UCI (SHA-256), nettoyage, 47 règles physiques (<code>schema.py</code>), contrat <code>data_contract.md</code> v1.0.1, split stratifié.</td>
+        <td>Python 3.11, Pandas, DVC, Scikit-learn</td>
+      </tr>
+      <tr>
+        <td><strong>ML &amp; Tracking</strong></td>
+        <td>Hadil Mansour</td>
+        <td>Comparaison multi-modèles, modèle retenu <code>XGB_Reg_27_SqrtBalanced</code> (PR #7), export <code>model.joblib</code> et <code>monitoring_reference.json</code>.</td>
+        <td>XGBoost, Scikit-learn, MLflow local, Joblib</td>
+      </tr>
+      <tr>
+        <td><strong>Serving &amp; CI/CD</strong></td>
+        <td>Roudaina Mdoukhi</td>
+        <td>API FastAPI (<code>/health</code>, <code>/predict</code>, <code>/metrics</code> — PR #2 à #6), <code>Dockerfile</code> et workflow GitHub Actions.</td>
+        <td>FastAPI, Uvicorn, Docker, GitHub Actions</td>
+      </tr>
+      <tr>
+        <td><strong>Reliability &amp; Monitoring</strong></td>
+        <td><strong>Sandra Aifa</strong></td>
+        <td>Contrôle qualité (47 règles), détection de Data Drift, métriques Prometheus, 7 règles d'alerte, Grafana, dashboard HTML (PR #1 &amp; PR #8).</td>
+        <td>Evidently AI, Prometheus, Grafana, Pytest</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- 2. MA PARTIE -->
+  <h2>2. Ma partie : Reliability &amp; Monitoring Lead</h2>
+  <p>
+    Ma responsabilité consiste à <strong>surveiller la santé technique de l'API, la qualité des données entrantes
+    et la stabilité du modèle</strong> après entraînement, afin de détecter rapidement toute dérive et d'orienter
+    les décisions de maintenance ou de réentraînement.
+  </p>
+
+  <div class="cols-2">
+    <div class="mini-card">
+      <h4>1. Contrôle qualité (<code>quality_check.py</code>)</h4>
+      <p>Réutilise les <strong>47 règles physiques</strong> de <code>src/data/schema.py</code> + détection des <code>NaN</code>. Permet de distinguer un <strong>bug capteur / format invalide</strong> d'un véritable <strong>Data Drift</strong> statistique.</p>
+    </div>
+    <div class="mini-card">
+      <h4>2. Détection de Data Drift (<code>drift_detector.py</code>)</h4>
+      <p>Compare <code>X_train</code> (1 552 réf.) et le lot courant via <strong>Evidently AI</strong> (variables catégorielles <code>A300/A400</code> typées explicitement + secours statistique KS / Chi²). Génère un rapport HTML et un résumé JSON.</p>
+    </div>
+    <div class="mini-card">
+      <h4>3. Métriques &amp; alertes (<code>metrics.py</code>, <code>alerts.yml</code>)</h4>
+      <p>Centralise compteurs, histogramme de latence et jauges ML/drift. <code>src/api/main.py</code> importe déjà <code>export_metrics</code> et <code>record_api_request</code> pour exposer <code>/metrics</code> vers Prometheus et Grafana.</p>
+    </div>
+    <div class="mini-card">
+      <h4>4. Dashboard interactif (<code>dashboard_generator.py</code>)</h4>
+      <p>Interface HTML <strong>100 % hors-ligne</strong> : mode clair/sombre, exports CSV/JSON/PDF, courbes d'évolution SVG, tableau triable des 27 variables et modale statistique détaillée au clic.</p>
+    </div>
+  </div>
+
+  <div class="arch-box">[X_train.csv (1 552 réf.)] + [X_test.csv / Lot prod (389)]
+                    |
+                    v
+   quality_check.py (47 regles) + drift_detector.py (Evidently AI)
+                    |
+                    +--> alert_checker.py (OK / WARNING / CRITICAL)
+                    +--> dashboard_generator.py (HTML interactif hors-ligne)
+                    v
+[API FastAPI (src/api/main.py)] ---> /metrics ---> [Prometheus :9090] ---> [Grafana :3000]
+                                                          |
+                                                          +--> 7 regles alerts.yml</div>
+
+  <h3>Livrables principaux dans le dépôt GitHub</h3>
+  <ul>
+    <li><code>src/monitoring/</code> : <code>config.py</code>, <code>quality_check.py</code>, <code>metrics.py</code>, <code>simulate_drift.py</code>, <code>drift_detector.py</code>, <code>alert_checker.py</code>, <code>dashboard_generator.py</code>, <code>run_pipeline.py</code>, <code>mock_api.py</code>.</li>
+    <li><code>monitoring/</code> : <code>prometheus.yml</code>, <code>alerts.yml</code>, <code>docker-compose.monitoring.yml</code>, provisioning &amp; dashboard Grafana, <code>MONITORING_STRATEGY.md</code>.</li>
+    <li><code>tests/test_monitoring.py</code> : <strong>8 tests unitaires</strong> vérifiant le schéma, les 47 règles, le drift valide, les seuils dynamiques et l'export Prometheus.</li>
+    <li><code>DefectPredict_Monitoring_Colab.ipynb</code> : notebook autonome permettant d'exécuter tout le pipeline en ligne sur Google Colab.</li>
+  </ul>
+
+  <!-- PAGE 2 -->
+  <div class="page-break"></div>
+
+  <!-- 3. MODÈLE RETENU & CLASSES -->
+  <h2>3. Modèle de référence &amp; distribution des 7 classes</h2>
+  <p>
+    Le module de monitoring est directement calibré sur le fichier officiel
+    <code>models/best_model/monitoring_reference.json</code> du modèle retenu
+    <strong><code>XGB_Reg_27_SqrtBalanced</code></strong> (<code>dvc:2df48cdc8392</code>, <code>4,14 Mo</code>).
+    Les seuils d'alerte sont définis en <strong>chute relative</strong> par rapport à la baseline réelle :
+    <strong>&minus;5 pts = WARNING</strong> et <strong>&minus;10 pts = CRITICAL</strong>.
+  </p>
+
+  <div class="cols-2">
+    <div class="mini-card">
+      <h4>Baseline réelle sur <code>X_test</code> (n = 389)</h4>
+      <table style="margin:4px 0 0;">
+        <thead><tr><th>Métrique</th><th class="right">Baseline</th><th class="right">Warning</th><th class="right">Critical</th></tr></thead>
+        <tbody>
+          <tr><td>Accuracy</td><td class="right"><strong>79,95 %</strong></td><td class="right">&lt; 74,95 %</td><td class="right">&lt; 69,95 %</td></tr>
+          <tr><td>Macro Recall *</td><td class="right"><strong>82,51 %</strong></td><td class="right">&lt; 77,51 %</td><td class="right">&lt; 72,51 %</td></tr>
+          <tr><td>Macro F1</td><td class="right"><strong>82,66 %</strong></td><td class="right">&lt; 77,66 %</td><td class="right">&lt; 72,66 %</td></tr>
+          <tr><td>Precision Macro</td><td class="right">82,96 %</td><td class="right">—</td><td class="right">—</td></tr>
+        </tbody>
+      </table>
+      <p style="font-size:7.8pt; color:#64748b; margin-top:4px;">* Le Recall est prioritaire : manquer un défaut réel coûte plus cher qu'une inspection supplémentaire.</p>
+    </div>
+
+    <div class="mini-card">
+      <h4>Distribution des 7 défauts (<code>X_train</code> = 1 552)</h4>
+      <div class="bar-row"><span>Other_Faults</span><div class="bar-bg"><div class="bar-fg" style="width:100%;"></div></div><span class="right">538 (34,7 %) · 135 test</span></div>
+      <div class="bar-row"><span>Bumps</span><div class="bar-bg"><div class="bar-fg" style="width:60%;"></div></div><span class="right">321 (20,7 %) · 81 test</span></div>
+      <div class="bar-row"><span>K_Scatch</span><div class="bar-bg"><div class="bar-fg" style="width:58%;"></div></div><span class="right">313 (20,2 %) · 78 test</span></div>
+      <div class="bar-row"><span>Z_Scratch</span><div class="bar-bg"><div class="bar-fg" style="width:28%;"></div></div><span class="right">152 (9,8 %) · 38 test</span></div>
+      <div class="bar-row"><span>Pastry</span><div class="bar-bg"><div class="bar-fg" style="width:23%;"></div></div><span class="right">126 (8,1 %) · 32 test</span></div>
+      <div class="bar-row"><span>Stains <span class="badge b-warn">rare</span></span><div class="bar-bg"><div class="bar-fg" style="width:11%;"></div></div><span class="right">58 (3,7 %) · 14 test</span></div>
+      <div class="bar-row"><span>Dirtiness <span class="badge b-warn">rare</span></span><div class="bar-bg"><div class="bar-fg" style="width:8%;"></div></div><span class="right">44 (2,8 %) · 11 test</span></div>
+      <p style="font-size:7.8pt; color:#64748b; margin-top:4px;">Sur <em>Dirtiness</em> (11) et <em>Stains</em> (14), 1 seule erreur fait varier le rappel de &plusmn;7 à 9 points.</p>
+    </div>
+  </div>
+
+  <!-- 4. CHIFFRES DU DASHBOARD -->
+  <h2>4. Analyse des chiffres observés sur le dashboard</h2>
+  <p>
+    Pour une présentation rigoureuse devant le jury, le tableau ci-dessous distingue clairement les
+    <strong>indicateurs calculés (réels)</strong> des <strong>indicateurs simulés</strong> utilisés pour
+    démontrer le déclenchement des alertes.
+  </p>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width:20%;">Indicateur</th>
+        <th class="center" style="width:14%;">Valeur observée<br/>(scénario drift)</th>
+        <th class="center" style="width:13%;">Seuil</th>
+        <th class="center" style="width:11%;">Statut</th>
+        <th class="center" style="width:11%;">Nature</th>
+        <th style="width:31%;">Interprétation</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Data Drift global</strong></td>
+        <td class="center"><strong>37,0 %</strong><br/><span style="font-size:7.6pt;color:#64748b;">10 / 27 colonnes</span></td>
+        <td class="center">&lt; 25 %</td>
+        <td class="center"><span class="badge b-warn">WARNING</span></td>
+        <td class="center"><span class="badge b-real">Calculé</span></td>
+        <td>Dérive modérée mais significative détectée sur le lot perturbé (&ge; 25 % et &lt; 50 %).</td>
+      </tr>
+      <tr>
+        <td><strong>Contrat schéma</strong></td>
+        <td class="center"><strong>OK</strong><br/><span style="font-size:7.6pt;color:#64748b;">0 / 47 règles</span></td>
+        <td class="center">0 violation</td>
+        <td class="center"><span class="badge b-ok">OK</span></td>
+        <td class="center"><span class="badge b-real">Calculé</span></td>
+        <td>Aucune donnée invalide ou manquante : c'est bien un <em>Data Drift</em> et non une panne capteur.</td>
+      </tr>
+      <tr>
+        <td><strong>Accuracy modèle</strong></td>
+        <td class="center"><strong>69,0 %</strong></td>
+        <td class="center">&ge; 75,0 %</td>
+        <td class="center"><span class="badge b-crit">CRITICAL</span></td>
+        <td class="center"><span class="badge b-sim">Simulé</span></td>
+        <td>Dégradation simulée de &minus;11 pts sous la baseline réelle (79,95 %). Passe sous 69,95 %.</td>
+      </tr>
+      <tr>
+        <td><strong>Macro Recall</strong></td>
+        <td class="center"><strong>71,5 %</strong></td>
+        <td class="center">&ge; 77,5 %</td>
+        <td class="center"><span class="badge b-crit">CRITICAL</span></td>
+        <td class="center"><span class="badge b-sim">Simulé</span></td>
+        <td>Dégradation simulée (&minus;11 pts sous 82,51 %) : risque accru de défauts non détectés.</td>
+      </tr>
+      <tr>
+        <td><strong>Macro F1-score</strong></td>
+        <td class="center"><strong>71,7 %</strong></td>
+        <td class="center">&ge; 77,7 %</td>
+        <td class="center"><span class="badge b-crit">CRITICAL</span></td>
+        <td class="center"><span class="badge b-sim">Simulé</span></td>
+        <td>Dégradation simulée (&minus;11 pts sous 82,66 %) : compromis précision/rappel altéré.</td>
+      </tr>
+      <tr>
+        <td><strong>Latence API (p95)</strong></td>
+        <td class="center"><strong>0,42 s</strong></td>
+        <td class="center">&le; 2,0 s</td>
+        <td class="center"><span class="badge b-ok">OK</span></td>
+        <td class="center"><span class="badge b-sim">Simulé</span></td>
+        <td>Temps de réponse rapide, largement conforme au SLA.</td>
+      </tr>
+      <tr>
+        <td><strong>Taux d'erreur API</strong></td>
+        <td class="center"><strong>1,5 %</strong></td>
+        <td class="center">&lt; 2,0 %</td>
+        <td class="center"><span class="badge b-ok">OK</span></td>
+        <td class="center"><span class="badge b-sim">Simulé</span></td>
+        <td>Sous le seuil d'alerte warning (2 %) et critique (5 %).</td>
+      </tr>
+      <tr>
+        <td><strong>Disponibilité API</strong></td>
+        <td class="center"><strong>99,5 %</strong></td>
+        <td class="center">&ge; 99,0 %</td>
+        <td class="center"><span class="badge b-ok">OK</span></td>
+        <td class="center"><span class="badge b-sim">Simulé</span></td>
+        <td>Conforme à l'objectif de disponibilité industrielle.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Principales variables en dérive (scénario simulé)</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Variable</th>
+        <th class="center">Type</th>
+        <th class="right">Moy. Référence</th>
+        <th class="right">Moy. Courant</th>
+        <th class="right">&Delta; Moyenne</th>
+        <th class="right">Score Drift</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><code>Luminosity_Index</code></td><td class="center">Numérique</td><td class="right">&minus;0,131</td><td class="right">0,247</td><td class="right">+288,7 %</td><td class="right">2,4867</td></tr>
+      <tr><td><code>Steel_Plate_Thickness</code></td><td class="center">Numérique</td><td class="right">77,881</td><td class="right">127,157</td><td class="right">+63,3 %</td><td class="right">0,9030</td></tr>
+      <tr><td><code>Y_Perimeter</code></td><td class="center">Numérique</td><td class="right">74,538</td><td class="right">180,748</td><td class="right">+142,5 %</td><td class="right">0,8913</td></tr>
+      <tr><td><code>Pixels_Areas</code></td><td class="center">Numérique</td><td class="right">1 870,083</td><td class="right">4 176,512</td><td class="right">+123,3 %</td><td class="right">0,5757</td></tr>
+      <tr><td><code>X_Perimeter</code></td><td class="center">Numérique</td><td class="right">107,993</td><td class="right">209,969</td><td class="right">+94,4 %</td><td class="right">0,5309</td></tr>
+      <tr><td><code>Edges_Index</code></td><td class="center">Numérique</td><td class="right">0,335</td><td class="right">0,176</td><td class="right">&minus;47,5 %</td><td class="right">0,5309</td></tr>
+      <tr><td><code>LogOfAreas</code> <em>(dérivée)</em></td><td class="center">Numérique</td><td class="right">2,493</td><td class="right">2,814</td><td class="right">+12,9 %</td><td class="right">0,4054</td></tr>
+    </tbody>
+  </table>
+  <p style="font-size:8.5pt; color:#475569;">
+    <em>Observation clé :</em> la dérive simulée sur <code>Pixels_Areas</code> se propage naturellement sur sa variable
+    dérivée <code>LogOfAreas = log10(Pixels_Areas)</code>, illustrant l'effet des 9 redondances documentées dans le rapport qualité.
+  </p>
+
+  <!-- 5. INTÉGRATION & LIMITES -->
+  <h2>5. État d'intégration GitHub &amp; points d'attention</h2>
+  <div class="callout">
+    <strong>Livraison validée sur GitHub :</strong> la partie initiale (<strong>PR #1</strong>) est déjà fusionnée sur
+    <code>main</code>. La mise à jour alignée sur le modèle réel et le dashboard final est ouverte sur la branche
+    <code>monitoring/integrate-ml-api</code> (<strong>PR #8</strong> — sans conflit avec <code>main</code>).
+  </div>
+  <div class="callout warn">
+    <strong>Points d'attention identifiés pour l'intégration finale :</strong>
+    <ul style="margin-bottom:0;">
+      <li><code>src/api/main.py</code> : <code>/predict</code> renvoie encore <code>503 Modèle non disponible</code> (à connecter à <code>model.joblib</code> puis à <code>record_prediction</code> et <code>PredictionTimer</code>).</li>
+      <li><code>requirements-api.txt</code> : ajouter <code>prometheus-client&gt;=0.20.0</code> pour l'exécution dans Docker.</li>
+      <li><code>Dockerfile</code> : corriger la ligne <code>WORKDIR /appdocker run ...</code> en <code>WORKDIR /app</code>.</li>
+      <li><code>.github/workflows/ci.yml</code> : n'installe actuellement que <code>requirements.txt</code>, d'où l'échec CI sur <code>import mlflow</code> dans <code>tests/test_ml_pipeline.py</code> (indépendant du code monitoring).</li>
+    </ul>
+  </div>
+
+  <!-- 6. LIMITES & CONCLUSION -->
+  <h2>6. Limites connues &amp; conclusion</h2>
+  <ul>
+    <li><strong>Absence de labels temps réel :</strong> tant que le retour terrain (<em>ground truth</em>) n'est pas saisi, la surveillance temps réel repose sur les métriques techniques API et le <strong>Data Drift</strong> des 27 variables d'entrée.</li>
+    <li><strong>Anomalies connues conservées :</strong> 2 lignes <code>K_Scatch</code> du train (<code>row_id</code> 518 et 591) présentent une luminosité incohérente documentée dans le rapport qualité.</li>
+    <li><strong>Portée métier :</strong> DefectPredict classifie un défaut à partir de caractéristiques déjà mesurées (il ne prédit pas encore l'apparition future d'une panne machine).</li>
+  </ul>
+
+  <div class="callout" style="margin-top:10px;">
+    <strong>Conclusion :</strong> le module <em>Reliability &amp; Monitoring</em> de DefectPredict est opérationnel,
+    testé et directement aligné sur le contrat de données et la baseline réelle de <code>XGB_Reg_27_SqrtBalanced</code>.
+    Il combine contrôle de schéma (47 règles), détection de Data Drift (Evidently AI), observabilité temps réel
+    (Prometheus / Grafana), alertes calibrées et tableau de bord interactif hors-ligne prêt pour la soutenance.
+  </div>
+
+  <div class="footer-note">
+    <span>DefectPredict — Rapport Reliability &amp; Monitoring (Sandra Aifa)</span>
+    <span>PR #1 fusionnée · PR #8 ouverte (monitoring/integrate-ml-api)</span>
+  </div>
+
+</body>
+</html>

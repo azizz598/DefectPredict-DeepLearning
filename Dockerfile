@@ -1,11 +1,14 @@
 FROM python:3.11-slim
 
-WORKDIR /appdocker run --rm -p 8000:8000 defectpredict-api
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 && rm -rf /var/lib/apt/lists/*
 
 COPY requirements-api.txt .
 RUN pip install --no-cache-dir -r requirements-api.txt
 
 COPY src ./src
+COPY models/best_model ./models/best_model
 
 EXPOSE 8000
 CMD ["uvicorn", "src.api.main:app", "--host", "0.0.0.0", "--port", "8000"]

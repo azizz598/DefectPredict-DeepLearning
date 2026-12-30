@@ -1,3 +1,4 @@
+import json
 from fastapi.testclient import TestClient
 
 from src.api.main import app
@@ -22,9 +23,15 @@ def test_predict_mauvais_type():
     assert client.post("/predict", json=data).status_code == 422
 
 
-def test_predict_sans_modele():
-    data = {name: 1.0 for name in FEATURES}
-    assert client.post("/predict", json=data).status_code == 503
+
+
+def test_predict_exemple_de_hadil():
+    with open("models/best_model/sample_io.json", encoding="utf-8") as f:
+        sample = json.load(f)
+    response = client.post("/predict", json=sample["input_features"])
+    assert response.status_code == 200
+    expected = sample["expected_model_output"]["predicted_label"]
+    assert response.json()["predicted_label"] == expected
 
 
 def test_variables_identiques_aux_donnees():
