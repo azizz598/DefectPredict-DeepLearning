@@ -6,6 +6,8 @@ Classification de 7 types de défauts sur des tôles d'acier (UCI Steel Plates F
 
 **Réponse :** non. Le meilleur réseau (un MLP) atteint un F1 macro de 0.783 en validation croisée, contre 0.817 pour XGBoost.
 
+**Voir les résultats sans rien installer :** [ouvrir le notebook dans Google Colab](https://colab.research.google.com/github/azizz598/DefectPredict-DeepLearning/blob/main/DefectPredict_DeepLearning_Colab.ipynb). Les figures y sont déjà affichées.
+
 Ce dépôt prolonge le projet MLOps [DefectPredict](https://github.com/azizz598/DefectPredict), dont il reprend les données, le modèle XGBoost, l'API et le monitoring.
 
 ## Résultats
