@@ -80,21 +80,24 @@ def predict_dl(plate: PlateFeatures):
 
         ckpt = torch.load(ckpt_path, map_location="cpu", weights_only=True)
         model_kind = ckpt.get("model_kind", "mlp")
+        # Architecture enregistrée avec le modèle (réglages par défaut pour un ancien checkpoint)
+        default_cfg = AE_CLASSIFIER_CONFIG if model_kind == "ae_classifier" else MLP_CONFIG
+        cfg = {**default_cfg, **ckpt.get("model_config", {})}
         if model_kind == "ae_classifier":
             dl_model = AEClassifier(
                 in_features=len(FEATURES),
-                hidden_dim=AE_CLASSIFIER_CONFIG["hidden_dim"],
-                latent_dim=AE_CLASSIFIER_CONFIG["latent_dim"],
-                classifier_dims=AE_CLASSIFIER_CONFIG["classifier_dims"],
+                hidden_dim=cfg["hidden_dim"],
+                latent_dim=cfg["latent_dim"],
+                classifier_dims=cfg["classifier_dims"],
                 num_classes=len(CLASSES),
-                dropout=AE_CLASSIFIER_CONFIG["dropout"],
+                dropout=cfg["dropout"],
             )
         else:
             dl_model = DefectMLP(
                 in_features=len(FEATURES),
                 num_classes=len(CLASSES),
-                hidden_dims=MLP_CONFIG["hidden_dims"],
-                dropout=MLP_CONFIG["dropout"],
+                hidden_dims=cfg["hidden_dims"],
+                dropout=cfg["dropout"],
             )
         dl_model.load_state_dict(ckpt["model_state_dict"])
         dl_model.eval()

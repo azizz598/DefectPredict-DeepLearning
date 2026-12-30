@@ -108,3 +108,6 @@ CV_CONFIG = {
     "shuffle": True,
     "random_state": 42,
 }
+
+# Graines d'entraînement : chaque fold est entraîné une fois par graine, puis moyenné
+CV_SEEDS = [42, 142, 242]

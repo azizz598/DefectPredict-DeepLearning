@@ -21,7 +21,8 @@ Ce dossier étend le projet **DefectPredict** (MLOps) avec un module **Deep Lear
   * `reports/deeplearning/autoencoder_roc.png`
   * `reports/deeplearning/autoencoder_drift_results.json`
 * `train_ae_classifier.py` : pré-entraîne `DefectAutoencoder` puis entraîne **`AEClassifier` (Autoencoder + MLP)** avec `FocalLoss` et sauvegarde `models/deeplearning/ae_classifier_best.pt`.
-* `cross_val.py` : validation croisée **`StratifiedKFold` à 5 folds** sur `X_train` sans fuite de données (4 variantes de MLP et `AE + MLP`). Elle désigne le meilleur modèle.
+* `cross_val.py` : validation croisée **`StratifiedKFold` à 5 folds** sur `X_train` sans fuite de données (5 variantes de MLP et `AE + MLP`), avec 3 graines par fold. Elle désigne le meilleur modèle.
+* `tune_mlp.py` : recherche d'hyperparamètres du MLP en validation croisée (`mlp_tuning.csv`, `mlp_tuning_results.json`).
 * `visualize_embeddings.py` : projections **PCA** et **t-SNE** des embeddings latents (8D) + score de silhouette.
 * `compare_models.py` : comparaison complète **`XGBoost` vs `MLP` vs `Autoencoder + MLP`** (`accuracy`, `precision macro`, `recall macro`, `F1 macro`, `recall par classe`, matrices de confusion) avec journalisation **MLflow**.
 
@@ -44,5 +45,5 @@ python -m src.deeplearning.compare_models
 ```
 
 ## 3. Angle scientifique pour la soutenance
-* **Classification :** le Deep Learning tabulaire (`MLP` / `Focal Loss`) bat-il `XGBoost` sur `1 941` lignes ? Non : F1 macro de 0.776 contre 0.817 en validation croisée (détails dans `docs/deep_learning.md`).
+* **Classification :** le Deep Learning tabulaire (`MLP` / `Focal Loss`) bat-il `XGBoost` sur `1 941` lignes ? Non : F1 macro de 0.783 contre 0.817 en validation croisée (détails dans `docs/deep_learning.md`).
 * **Monitoring :** comparaison entre **Evidently AI** *(statistique univariée)* et **Autoencoder** *(Deep Learning multivarié via MSE & ROC-AUC)* sur le même scénario de Data Drift.

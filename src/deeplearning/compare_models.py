@@ -66,7 +66,7 @@ def _plot_recall_per_class(dl_models: list[dict], out_path) -> None:
     x = np.arange(len(FAULT_CLASSES))
     w = 0.8 / len(dl_models)
     fig, ax = plt.subplots(figsize=(12, 4.8))
-    colors = ["#64748b", "#0284c7", "#10b981", "#f59e0b", "#8b5cf6"]
+    colors = ["#64748b", "#0284c7", "#10b981", "#f59e0b", "#f43f5e", "#8b5cf6"]
 
     for i, (m, col) in enumerate(zip(dl_models, colors)):
         recalls = [m["recall_per_class"][c] for c in FAULT_CLASSES]

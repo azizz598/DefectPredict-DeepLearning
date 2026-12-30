@@ -52,6 +52,14 @@ CANDIDATES: dict[str, dict] = {
     "mlp_focal_balanced": {
         "label": "MLP (Focal équilibrée)", "kind": "mlp", "loss": "focal", "weight_power": 1.0,
     },
+    # Gagnant de la recherche d'hyperparamètres (`tune_mlp.py`, config_29)
+    "mlp_tuned": {
+        "label": "MLP réglé", "kind": "mlp", "loss": "ce", "weight_power": 0.25,
+        "params": {
+            "hidden_dims": [512], "dropout": 0.4, "lr": 2e-3,
+            "weight_decay": 1e-5, "batch_size": 32,
+        },
+    },
     "ae_mlp_focal_balanced": {
         "label": "Autoencoder + MLP (Focal équilibrée)",
         "kind": "ae_classifier", "loss": "focal", "weight_power": 1.0,
@@ -98,10 +106,13 @@ def predict_classes(model: nn.Module, x: np.ndarray) -> np.ndarray:
     return logits.argmax(dim=1).cpu().numpy()
 
 
-def _config(kind: str) -> dict:
-    if kind == "mlp":
-        return MLP_CONFIG
-    return {**AE_CLASSIFIER_CONFIG, "epochs": AE_CLASSIFIER_CONFIG["cls_epochs"]}
+def _config(spec: dict) -> dict:
+    """Réglages du candidat ; `params` remplace les valeurs par défaut de `config.py`."""
+    if spec["kind"] == "mlp":
+        base = MLP_CONFIG
+    else:
+        base = {**AE_CLASSIFIER_CONFIG, "epochs": AE_CLASSIFIER_CONFIG["cls_epochs"]}
+    return {**base, **spec.get("params", {})}
 
 
 def _build_criterion(spec: dict, y: np.ndarray, gamma: float, device: torch.device) -> nn.Module:
@@ -213,16 +224,16 @@ def _train_epochs(
 
 
 def fit_classifier(
-    candidate: str,
+    candidate: str | dict,
     X_train: pd.DataFrame,
     y_train: np.ndarray,
     seed: int,
     freeze_encoder: bool | None = None,
     device: torch.device | None = None,
 ) -> FitResult:
-    """Entraîne un candidat en n'utilisant que `X_train` / `y_train`."""
-    spec = CANDIDATES[candidate]
-    cfg = _config(spec["kind"])
+    """Entraîne un candidat (nom ou description) en n'utilisant que `X_train` / `y_train`."""
+    spec = CANDIDATES[candidate] if isinstance(candidate, str) else candidate
+    cfg = _config(spec)
     device = device or get_device()
     freeze = AE_CLASSIFIER_CONFIG["freeze_encoder"] if freeze_encoder is None else freeze_encoder
 
@@ -268,6 +279,10 @@ def save_checkpoint(path, candidate: str, result: FitResult, metrics: dict) -> N
         {
             "model_kind": CANDIDATES[candidate]["kind"],
             "candidate": candidate,
+            "model_config": {
+                k: v for k, v in _config(CANDIDATES[candidate]).items()
+                if k in ("hidden_dims", "dropout", "hidden_dim", "latent_dim", "classifier_dims")
+            },
             "model_state_dict": result.cpu_state(),
             "classes": FAULT_CLASSES,
             "best_epoch": result.best_epoch,

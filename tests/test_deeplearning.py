@@ -138,13 +138,13 @@ def test_cross_validation_never_trains_on_scored_fold(fast_config, monkeypatch, 
     monkeypatch.setattr(cross_val, "load_train_test_dataframes", lambda: (X_train, y_train, X_test, y_test))
     monkeypatch.setattr(cross_val, "CV_RESULTS_PATH", tmp_path / "cv.json")
     monkeypatch.setattr(cross_val, "log_mlflow_run_safe", lambda **kwargs: False)
+    monkeypatch.setattr(cross_val, "CV_SEEDS", [42])
     seen = _spy_fit(monkeypatch, cross_val)
 
-    report = cross_val.run_stratified_cv()
+    report = cross_val.run_stratified_cv(jobs=1)
 
-    n_models = len(cross_val.CANDIDATES)
-    assert len(seen) == 5 * n_models
-    train_ids = [set(df.index) for df in seen[::n_models]]
+    assert len(seen) == 5 * len(cross_val.CANDIDATES)
+    train_ids = [set(df.index) for df in seen[:5]]
     scored_ids = [set(X_train.index) - ids for ids in train_ids]
     # Chaque ligne est notée exactement une fois, par un modèle qui ne l'a pas vue
     assert sorted(i for ids in scored_ids for i in ids) == list(X_train.index)
@@ -174,3 +174,36 @@ def test_comparison_trains_on_train_only_and_selects_by_cv(fast_config, monkeypa
     assert report["best_candidate"] == "mlp_ce"
     ckpt = torch.load(tmp_path / "best_dl_model.pt", weights_only=True)
     assert ckpt["candidate"] == "mlp_ce" and ckpt["model_kind"] == "mlp"
+
+
+def test_tuned_candidate_matches_search_report():
+    """Le réglage recopié dans CANDIDATES est bien le gagnant de la recherche."""
+    import json
+
+    from src.deeplearning.config import DL_REPORTS_DIR
+    from src.deeplearning.training import CANDIDATES
+    from src.deeplearning.tune_mlp import describe
+
+    report = json.loads((DL_REPORTS_DIR / "mlp_tuning_results.json").read_text(encoding="utf-8"))
+    finalists = report["finalists"]
+    assert report["best_config"] == max(finalists, key=lambda n: finalists[n]["f1_macro_mean"])
+    assert describe(CANDIDATES["mlp_tuned"]) == report["best_settings"]
+
+
+def test_predict_dl_rebuilds_saved_architecture():
+    """`/predict-dl` doit charger un réseau dont l'architecture n'est pas celle par défaut."""
+    import json
+
+    pytest.importorskip("fastapi")
+    from fastapi.testclient import TestClient
+
+    from src.api.main import app
+    from src.deeplearning.config import DATA_PROCESSED_DIR
+
+    if not (DATA_PROCESSED_DIR / "X_train.csv").exists():
+        pytest.skip("Données absentes : lancer `dvc repro`")
+    with open("models/best_model/sample_io.json", encoding="utf-8") as f:
+        sample = json.load(f)
+    response = TestClient(app).post("/predict-dl", json=sample["input_features"])
+    assert response.status_code == 200
+    assert abs(sum(response.json()["probabilities"].values()) - 1) < 1e-4
