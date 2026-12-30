@@ -1,78 +1,121 @@
-# DefectPredict – Intelligent Predictive Quality Control System
+# DefectPredict – Deep Learning
 
-Classification de 7 types de défauts sur des tôles d'acier (UCI Steel Plates Faults).
+Classification de 7 types de défauts sur des tôles d'acier (UCI Steel Plates Faults) avec des réseaux de neurones PyTorch, comparés à un modèle XGBoost.
 
-## Équipe
+**Question étudiée :** sur un petit jeu de données tabulaires, le Deep Learning fait-il mieux que XGBoost ?
 
-| Rôle | Responsable |
-|---|---|
-| Data & Pipeline (données, DVC, reproductibilité) | Aziz Jlassi |
-| Machine Learning & Tracking (modèles, MLflow) | Hadil Mansour |
-| Serving & CI/CD (FastAPI, Docker, GitHub Actions) | Roudaina Mdoukhi |
-| Reliability & Monitoring (Evidently, Prometheus) | Sandra Aifa |
+**Réponse :** non. Le meilleur réseau (un MLP) atteint un F1 macro de 0.783 en validation croisée, contre 0.817 pour XGBoost.
 
-## Structure
+Ce dépôt prolonge le projet MLOps [DefectPredict](https://github.com/azizz598/DefectPredict), dont il reprend les données, le modèle XGBoost, l'API et le monitoring.
 
-```
-DefectPredict/
-├── dvc.yaml, dvc.lock   # pipeline et version exacte des données
-├── params.yaml          # paramètres du pipeline
-├── data/raw/            # dataset original (lecture seule, suivi DVC)
-├── data/processed/      # sorties du pipeline
-├── notebooks/           # exploration
-├── src/data/            # scripts du pipeline de données
-├── docs/                # pipeline et contrat de données
-├── reports/             # rapports et figures
-├── tests/               # tests unitaires
-├── requirements.txt     # versions principales figées
-└── requirements-lock.txt# environnement complet (pip freeze)
-```
+## Résultats
+
+| Modèle | F1 macro (validation croisée) | F1 macro (test) | Accuracy (test) |
+|---|---|---|---|
+| **XGBoost** (référence) | **0.817 ± 0.023** | **0.827** | **0.799** |
+| **MLP réglé** (meilleur réseau) | **0.783 ± 0.015** | 0.769 | 0.730 |
+| MLP de départ | 0.776 ± 0.024 | 0.764 | 0.746 |
+| MLP (Focal, poids racine) | 0.741 ± 0.010 | 0.764 | 0.730 |
+| MLP (CrossEntropy équilibrée) | 0.725 ± 0.005 | 0.750 | 0.730 |
+| MLP (Focal équilibrée) | 0.655 ± 0.017 | 0.673 | 0.650 |
+| Autoencoder + MLP | 0.587 ± 0.014 | 0.612 | 0.602 |
+
+`±` : écart-type entre les 5 folds. Les réseaux sont évalués avec 3 graines par fold.
+
+![Scores de test de XGBoost et des réseaux de neurones](reports/deeplearning/comparison_models.png)
+
+L'analyse complète et les limites sont dans [docs/deep_learning.md](docs/deep_learning.md).
+
+## Méthode
+
+- **Données :** 1 941 tôles, 27 variables, 7 classes déséquilibrées. 1 552 lignes d'entraînement et 389 de test (découpage stratifié).
+- **Modèles :** MLP, autoencoder, et MLP branché sur l'encodeur de l'autoencoder.
+- **Réglage du MLP :** 40 réglages tirés au hasard, puis les 5 meilleurs confirmés avec 3 autres graines.
+- **Pas de fuite de données :** prétraitement, poids de classes, autoencoder et nombre d'époques sont ajustés sur les seules données d'entraînement. Le meilleur réseau est choisi en validation croisée ; le test ne sert qu'à noter les modèles terminés.
+- **Autres usages de l'autoencoder :** visualisation des données (PCA, t-SNE) et détection d'un data drift simulé.
 
 ## Installation (Windows, PowerShell, Python 3.11)
 
 ```powershell
-git clone https://github.com/azizz598/DefectPredict.git
-cd DefectPredict
+git clone https://github.com/azizz598/DefectPredict-DeepLearning.git
+cd DefectPredict-DeepLearning
 py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
-pip install -r requirements.txt
-python src\check_env.py
+pip install -r requirements.txt -r requirements-ml.txt -r requirements-dl.txt
+dvc repro
+python -m pytest -q
 ```
 
 Si l'activation est bloquée : `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass`.
 
-## Données : pipeline DVC
+`dvc repro` télécharge les données depuis UCI, les vérifie par SHA-256 et crée les fichiers train et test. Les données ne sont pas dans Git.
 
-Les données ne sont pas dans Git. Elles sont reconstruites depuis la source officielle UCI, et chaque fichier est vérifié par SHA-256.
+## Refaire les expériences
 
 ```powershell
-dvc repro          # download -> validate -> prepare -> split
-dvc status         # "Data and pipelines are up to date."
-dvc metrics show   # validation + distribution train/test
-python -m pytest -q
+python -m src.deeplearning.train_mlp             # courbes d'apprentissage du MLP
+python -m src.deeplearning.train_autoencoder     # autoencoder et data drift
+python -m src.deeplearning.visualize_embeddings  # PCA et t-SNE
+python -m src.deeplearning.train_ae_classifier   # autoencoder + MLP
+python -m src.deeplearning.tune_mlp              # réglage du MLP (facultatif, environ 10 min)
+python -m src.deeplearning.cross_val             # validation croisée (environ 4 min)
+python -m src.deeplearning.compare_models        # comparaison finale avec XGBoost
 ```
 
-Exploration (hors pipeline) : `python src\data\explore.py`
+Les résultats sont écrits dans `reports/deeplearning/` et les modèles dans `models/deeplearning/`. Les essais sont suivis dans MLflow :
 
-| Fichier produit | Contenu |
+```powershell
+mlflow ui --backend-store-uri sqlite:///mlruns/mlflow.db
+```
+
+## Utiliser les modèles
+
+```powershell
+uvicorn src.api.main:app --reload
+```
+
+Dans http://127.0.0.1:8000/docs, `/predict` utilise XGBoost et `/predict-dl` le meilleur réseau. `/predict-dl` fonctionne en local, pas encore dans l'image Docker. Détails : [docs/api.md](docs/api.md).
+
+## Structure
+
+```
+DefectPredict-DeepLearning/
+├── src/deeplearning/        # réseaux, entraînement, réglage, comparaison
+├── src/data/                # pipeline de données
+├── src/models/              # XGBoost et autres modèles classiques
+├── src/api/                 # API FastAPI
+├── src/monitoring/          # data drift, alertes, métriques
+├── models/                  # modèles entraînés
+├── reports/deeplearning/    # résultats et figures du Deep Learning
+├── reports/ml/              # résultats des modèles classiques
+├── docs/                    # documentation
+├── tests/                   # tests automatiques
+├── dvc.yaml, params.yaml    # pipeline de données et paramètres
+└── requirements*.txt        # dépendances par partie
+```
+
+## Documentation
+
+| Sujet | Document |
 |---|---|
-| `data/processed/dataset.csv` | 1 941 lignes : 27 variables + `Fault_Type` |
-| `data/processed/X_train.csv`, `y_train.csv` | 1 552 lignes (80 %, stratifié, random_state 42) |
-| `data/processed/X_test.csv`, `y_test.csv` | 389 lignes (20 %) |
+| Deep Learning : architectures, méthode, résultats | [docs/deep_learning.md](docs/deep_learning.md) |
+| Deep Learning : rôle de chaque script, notebook Colab | [README_DEEPLEARNING.md](README_DEEPLEARNING.md) |
+| Données : contrat, pipeline, qualité | [contrat](docs/data_contract.md), [pipeline](docs/data_pipeline.md), [qualité](reports/data_quality_report.md) |
+| Modèles classiques et MLflow | [docs/ml_tracking.md](docs/ml_tracking.md) |
+| API | [docs/api.md](docs/api.md) |
+| Monitoring | [README_MONITORING.md](README_MONITORING.md) |
 
-- Qualité des données : [reports/data_quality_report.md](reports/data_quality_report.md)
-- Rapport d'exploration : [reports/data_exploration_report.md](reports/data_exploration_report.md)
-- Pipeline de données : [docs/data_pipeline.md](docs/data_pipeline.md)
-- Contrat de données (variables, cible, règles de changement) : [docs/data_contract.md](docs/data_contract.md)
-- Paramètres : [params.yaml](params.yaml)
+## Équipe
 
-## Travailler en équipe
+| Partie | Responsable |
+|---|---|
+| Données et pipeline | Aziz Jlassi |
+| Modèles classiques et MLflow | Hadil Mansour |
+| API, Docker et CI | Roudaina Mdoukhi |
+| Monitoring | Sandra Aifa |
+| Deep Learning | Équipe DefectPredict |
 
-1. `git pull`, puis `dvc repro` pour mettre à jour le code et les données.
-2. Travailler sur une branche (`ml/…`, `api/…`, `monitoring/…`), puis ouvrir une pull request vers `main`.
-3. Ne jamais modifier `data/` à la main ni commiter de secret (`.env`).
-4. Un nouveau paquet va dans `requirements.txt` avec une version figée.
+Pour contribuer : créer une branche, ouvrir une pull request vers `main`, et ne jamais commiter de secret (`.env`).
 
 Source des données : Buscema, Terzi et Tastle, *Steel Plates Faults*, UCI Machine Learning Repository (id 198).
-
